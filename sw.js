@@ -1,4 +1,4 @@
-// L1 장기요양 통합앱 PWA Service Worker (v70 no-store + Web Push 알림 수신·자동설정·딥링크)
+// L1 장기요양 통합앱 PWA Service Worker (v71 no-store + trycloudflare 만료 시 고정입구 자동 복구 + Web Push 알림 수신·자동설정·딥링크)
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -7,6 +7,29 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const isTryCf = /\.trycloudflare\.com$/i.test(self.location.hostname || '');
+  if (e.request.mode === 'navigate' && isTryCf) {
+    const u = new URL(e.request.url);
+    const portalBase = u.pathname.indexOf('/erp.html') >= 0
+      ? 'https://l1erp.github.io/erp.html'
+      : 'https://l1erp.github.io/';
+    const dest = portalBase + (u.search || '') + (u.hash || '');
+    const fallbackResp = () => new Response(
+      '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>L1 서버 재연결 중</title></head><body style="font-family:sans-serif;text-align:center;padding:40px 16px;color:#1E3A8A;"><h3>PC 서버 주소가 갱신되었습니다</h3><p>최신 L1 모바일 서버로 자동 이동합니다...</p><script>location.replace(' + JSON.stringify(dest) + ');</script></body></html>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+    );
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' })
+        .then((resp) => {
+          if ([502, 503, 522, 524, 530].includes(resp.status)) {
+            return fallbackResp();
+          }
+          return resp;
+        })
+        .catch(() => fallbackResp())
+    );
+    return;
+  }
   e.respondWith(fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request)));
 });
 
