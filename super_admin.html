@@ -60,7 +60,7 @@
     background: #F8FAFC; color: #334155; font-weight: 900; text-align: left;
     padding: 8px 7px; border-top: 1px solid #CBD5E1; border-bottom: 2px solid #CBD5E1; white-space: nowrap;
   }
-  table.sa-tbl td { padding: 8px 7px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
+  table.sa-tbl td { padding: 8px 7px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; word-break: keep-all; overflow-wrap: break-word; }
   table.sa-tbl tr:hover td { background: #F8FAFC; }
   .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
   .t-free-unlim { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
@@ -77,7 +77,7 @@
   .act-cell { display: flex; gap: 4px; flex-wrap: wrap; max-width: 245px; }
   .srv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 12.5px; line-height: 1.65; }
   @media (max-width: 900px) { .srv-grid { grid-template-columns: 1fr; } }
-  .srv-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 11px 13px; word-break: break-all; }
+  .srv-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 11px 13px; word-break: keep-all; overflow-wrap: break-word; }
   .md-bg {
     position: fixed; inset: 0; background: rgba(15, 23, 42, .62); z-index: 9000;
     display: none; align-items: center; justify-content: center; padding: 14px;
@@ -216,6 +216,20 @@
     <div style="font-weight:900;font-size:13.5px;color:#1B365D;margin-bottom:8px;">서버 역할 · 데이터 저장소 및 클라우드 이전 안내</div>
     <div class="srv-grid">
       <div class="srv-box" id="sa-srv-info">서버 정보 확인 중...</div>
+      <div class="srv-box" style="margin-top:8px;background:#EFF6FF;border-color:#BFDBFE;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <b style="color:#1E3A8A;">버전 · 자동 업데이트 배포 (전 고객 동시 패치)</b>
+          <span id="sa-rel-hash" style="font-size:11px;font-weight:800;color:#1D4ED8;">빌드 해시: -</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="text" id="sa-rel-ver" placeholder="버전 (예: 2026.11.30-1)" style="height:32px;padding:0 10px;border:1px solid #93C5FD;border-radius:6px;font-size:12.5px;font-weight:800;width:160px;">
+          <input type="text" id="sa-rel-notes" placeholder="업데이트 안내 문구 (선택)" style="height:32px;padding:0 10px;border:1px solid #93C5FD;border-radius:6px;font-size:12.5px;flex:1;min-width:200px;">
+          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#1E3A8A;cursor:pointer;">
+            <input type="checkbox" id="sa-rel-force"> 강제 즉시 새로고침
+          </label>
+          <button type="button" class="btn btn-pri" style="height:32px;padding:0 14px;font-size:12.5px;font-weight:900;" onclick="publishRelease()">패치 배포</button>
+        </div>
+      </div>
       <div class="srv-box">
         <b>운영 단계별 확장 구조</b><br>
         • <b>1단계 (사무실 PC/미니PC + 고정 도메인):</b> 현재 켜진 <code>happycare_server.py</code>가 중앙 웹서버 역할을 하며, 모든 고객 기관 데이터는 기관기호 11자리별 폴더와 사내 NAS에 안전하게 격리 저장됩니다.<br>
@@ -305,6 +319,10 @@
         <div class="fld">
           <label for="t-max-pts">수급자 상한 (0 = 무제한)</label>
           <input class="inp" id="t-max-pts" type="number" min="0" value="0">
+        </div>
+        <div class="fld">
+          <label for="t-max-pcs">허용 PC 대수 (0 = 무제한)</label>
+          <input class="inp" id="t-max-pcs" type="number" min="0" max="50" value="0">
         </div>
         <div class="fld">
           <label for="t-support">본사 안내 연락처(배너 표시용)</label>
@@ -461,6 +479,7 @@ async function loadOverview() {
     renderPendingSignups();
     renderServerInfo(res.serverInfo || {});
     renderTenantTable();
+    loadReleasePanel();
   } catch (e) {
     toast(e.message || '조회 오류');
   }
@@ -632,13 +651,16 @@ function renderTenantTable() {
     const linkedBadge = linkedAgs.length > 1
       ? ('<div style="font-size:10.5px;color:#1D4ED8;font-weight:700;margin-top:2px;">연계 ' + linkedAgs.length + '기관</div>')
       : '';
+    const lkeyHtml = t.licenseKey
+      ? ('<div style="margin-top:3px;display:flex;align-items:center;gap:4px;"><code style="font-size:10.5px;background:#EFF6FF;color:#1D4ED8;padding:1px 5px;border-radius:4px;font-weight:800;">' + h(t.licenseKey) + '</code><button type="button" class="btn xs" style="padding:1px 5px;font-size:10px;" onclick="copyLicenseKey(\'' + h(t.licenseKey) + '\')">복사</button></div>')
+      : '';
     return '<tr>' +
-      '<td><b>' + h(t.agency) + '</b><div style="font-size:10.5px;color:#64748B;">' + h(t.orgNumber) + '</div>' + linkedBadge + '</td>' +
+      '<td><b>' + h(t.agency) + '</b><div style="font-size:10.5px;color:#64748B;">' + h(t.orgNumber) + '</div>' + linkedBadge + lkeyHtml + '</td>' +
       '<td><b>' + h(t.agencyName) + '</b><div style="font-size:11px;color:#475569;">' + h([t.contactName, t.contactPhone].filter(Boolean).join(' · ') || '-') + '</div></td>' +
       '<td>' + billingBadge(t) + '</td>' +
       '<td>' + (t.monthlyFee > 0 ? ('<b>' + Number(t.monthlyFee).toLocaleString() + '원</b>') : '<span style="color:#64748B;">0원</span>') + '</td>' +
       '<td>' + h(expTxt) + '</td>' +
-      '<td>' + h(capTxt) + '</td>' +
+      '<td>' + h(capTxt) + '<div style="margin-top:3px;"><button type="button" class="btn xs" onclick="openDevicesModal(\'' + h(t.agency) + '\')">PC ' + Number(t.usedPcs || 0) + (Number(t.maxPcs || 0) > 0 ? ('/' + Number(t.maxPcs) + '대') : '대 (무제한)') + '</button></div></td>' +
       '<td>' + fHtml + '</td>' +
       '<td>' + statusBadge(t.status) + '</td>' +
       '<td><div class="act-cell">' +
@@ -744,6 +766,7 @@ function openTenantModal(ag) {
   document.getElementById('t-grace').value = t ? String(t.graceDays != null ? t.graceDays : 7) : '7';
   document.getElementById('t-exp-action').value = t ? (t.expiredAction || 'READONLY') : 'READONLY';
   document.getElementById('t-max-pts').value = t ? String(t.maxPatients || 0) : '0';
+  document.getElementById('t-max-pcs').value = t ? String(t.maxPcs != null ? t.maxPcs : 0) : '0';
   document.getElementById('t-support').value = t ? (t.supportContact || '본사 고객센터') : '본사 고객센터';
   const linkedList = (t && Array.isArray(t.linkedAgencies)) ? t.linkedAgencies.filter(c => c && c !== t.agency) : [];
   const linkedEl = document.getElementById('t-linked-ags');
@@ -770,6 +793,7 @@ async function saveTenantForm() {
     graceDays: Number(document.getElementById('t-grace').value || 7),
     expiredAction: document.getElementById('t-exp-action').value,
     maxPatients: Number(document.getElementById('t-max-pts').value || 0),
+    maxPcs: Number(document.getElementById('t-max-pcs').value || 0),
     supportContact: (document.getElementById('t-support').value || '').trim(),
     linkedAgencies: (document.getElementById('t-linked-ags') ? document.getElementById('t-linked-ags').value : '')
       .split(/[\s,;]+/).map(s => s.replace(/[^0-9]/g, '')).filter(s => s.length === 11),
@@ -961,6 +985,75 @@ async function submitExtendForm() {
   } catch (e) {
     alert(e.message || '연장 실패');
   }
+}
+
+async function loadReleasePanel() {
+  try {
+    const r = await fetch('/api/app/version', { cache: 'no-store' });
+    const j = await r.json();
+    if (!j || !j.ok || !j.release) return;
+    const rel = j.release;
+    const vEl = document.getElementById('sa-rel-ver');
+    const nEl = document.getElementById('sa-rel-notes');
+    const fEl = document.getElementById('sa-rel-force');
+    const hEl = document.getElementById('sa-rel-hash');
+    if (vEl && !vEl.value) vEl.value = rel.version || '';
+    if (nEl && !nEl.value) nEl.value = rel.notes || '';
+    if (fEl) fEl.checked = Boolean(rel.forceReload);
+    if (hEl) hEl.textContent = '빌드 해시: ' + (rel.buildHash || '-') + (rel.updatedAt ? ' (' + rel.updatedAt + ')' : '');
+  } catch (_) {}
+}
+
+async function publishRelease() {
+  try {
+    const version = (document.getElementById('sa-rel-ver').value || '').trim();
+    const notes = (document.getElementById('sa-rel-notes').value || '').trim();
+    const forceReload = Boolean(document.getElementById('sa-rel-force').checked);
+    const res = await saApi('/api/super/release', { version, notes, forceReload });
+    toast('새 버전(' + (res.release && res.release.version || version) + ')이 배포되었습니다.');
+    loadReleasePanel();
+  } catch (e) {
+    alert(e.message || '배포 실패');
+  }
+}
+
+let _devModalAgency = '';
+function openDevicesModal(ag) {
+  _devModalAgency = ag;
+  const t = (_overview.tenants || []).find(x => x.agency === ag);
+  if (!t) return;
+  let bg = document.getElementById('md-devices');
+  if (!bg) {
+    bg = document.createElement('div');
+    bg.id = 'md-devices';
+    bg.className = 'md-bg';
+    bg.innerHTML = '<div class="md" style="max-width:560px;"><div class="md-hd"><h3 id="dev-md-title">등록 PC 관리</h3><button type="button" class="btn xs" onclick="closeMd(\'md-devices\')">닫기</button></div><div class="md-bd" id="dev-md-body"></div><div class="md-ft"><button type="button" class="btn danger" onclick="removeTenantDevice(\'ALL\')">전체 PC 초기화</button><button type="button" class="btn" onclick="closeMd(\'md-devices\')">닫기</button></div></div>';
+    document.body.appendChild(bg);
+  }
+  document.getElementById('dev-md-title').textContent = t.agencyName + ' · 등록 PC (' + (t.usedPcs || 0) + '/' + (t.maxPcs || 2) + '대)';
+  const devs = Array.isArray(t.registeredDevices) ? t.registeredDevices : [];
+  document.getElementById('dev-md-body').innerHTML = devs.length
+    ? devs.map(d => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #E2E8F0;font-size:12.5px;"><div><b>' + h(d.hostName || 'PC') + '</b> <code style="font-size:11px;color:#475569;">' + h(d.machineId || '') + '</code><div style="font-size:11px;color:#64748B;">최초: ' + h((d.firstSeen || '').slice(0, 16)) + ' · 최근: ' + h((d.lastSeen || '').slice(0, 16)) + '</div></div><button type="button" class="btn xs danger" onclick="removeTenantDevice(\'' + h(d.machineId || '') + '\')">해제</button></div>').join('')
+    : '<div style="text-align:center;color:#64748B;padding:18px;">아직 인증·등록된 PC가 없습니다.</div>';
+  bg.classList.add('open');
+}
+
+async function removeTenantDevice(machineId) {
+  if (!_devModalAgency) return;
+  if (machineId === 'ALL' && !confirm('등록된 모든 PC를 초기화하시겠습니까?')) return;
+  try {
+    await saApi('/api/super/tenant/device/remove', { agency: _devModalAgency, machineId });
+    toast(machineId === 'ALL' ? '전체 PC가 초기화되었습니다.' : '선택한 PC를 해제했습니다.');
+    await loadOverview();
+    openDevicesModal(_devModalAgency);
+  } catch (e) {
+    alert(e.message || 'PC 해제 실패');
+  }
+}
+
+function copyLicenseKey(k) {
+  if (!k) return;
+  navigator.clipboard?.writeText(k).then(() => toast('라이선스 키 복사: ' + k)).catch(() => prompt('라이선스 키를 복사하세요:', k));
 }
 
 loadOverview();
