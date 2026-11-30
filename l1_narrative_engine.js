@@ -663,120 +663,315 @@
 
   function resolveCareSlotText(s, seed) {
     const stHour = parseInt(String((s && s.start) || '09').split(':')[0], 10) || 9;
+    const svcRaw = String((s && (s.service || s.careType || s.subType || '')) || '');
     const stype = String((s && s.stype) || '').toUpperCase() ||
-      (((s && s.sKind) === '003' || String((s && s.service) || '').includes('목욕')) ? 'BATH'
-        : (((s && s.sKind) === '002' || String((s && s.service) || '').includes('간호')) ? 'NURSE' : 'CARE'));
+      (((s && s.sKind) === '003' || svcRaw.includes('목욕')) ? 'BATH'
+        : (((s && s.sKind) === '002' || svcRaw.includes('간호')) ? 'NURSE' : 'CARE'));
+    const bSt = (s && s.rfidBodyState) || '양호';
+    const mSt = (s && s.rfidMealState) || '전량섭취';
+    const eSt = (s && s.rfidEmoState) || '안정';
 
     if (stype === 'BATH') {
       const hasCar = !/미이용|가정/.test(String((s && (s.bathType || s.bathMethod)) || ''));
-      const mth = (s && s.bathMethod) || (hasCar ? '차량목욕(차량내)' : '가정내 목욕');
+      const mth = hasCar ? '차량목욕' : '가정내 목욕';
       const bpBits = [s && s.bathBp ? '혈압 ' + s.bathBp : '', s && s.bathTemp ? '체온 ' + s.bathTemp + '℃' : ''].filter(Boolean).join('·');
-      const openPool = bpBits
-        ? [
-            '입욕 전 측정한 ' + bpBits + '이 안정 범위여서 안전하게 ' + mth + ' 준비를 시작함.',
-            mth + ' 시작 전 ' + bpBits + ' 및 피부 상태를 확인한 결과 이상이 없어 차분히 탈의부터 도와드림.',
-            '사전 ' + bpBits + ' 확인 시 무난한 소견을 보여 2인 1조로 안전하게 ' + mth + ' 절차에 들어감.',
-            bpBits + ' 측정 결과 입욕에 무리가 없음을 확인하고 실내 난방·물 온도를 맞춘 뒤 목욕을 염.'
-          ].concat(BATH_SLOTS.openNoVitals)
-        : BATH_SLOTS.openNoVitals;
-      const corePool = hasCar ? BATH_SLOTS.coreUseCar : BATH_SLOTS.coreHome;
-      const s0 = pickSlot(openPool, seed, 0, 101);
-      const s1 = pickSlot(corePool, seed, 1, 103);
-      const s2 = pickSlot(BATH_SLOTS.postCareB, seed, 2, 107);
-      const s3 = pickSlot(BATH_SLOTS.stateC, seed, 3, 109);
-      const s4 = pickSlot(BATH_SLOTS.emoD, seed, 4, 113);
-      const s5 = pickSlot(BATH_SLOTS.closeE, seed, 5, 127);
-      const ord = splitmix32(seed, 6, 131) % 8;
-      const orderings = [
-        [s0, s1, s2, s4, s5],
-        [s0, s1, s3, s2, s5],
-        [s1, s2, s3, s4, s5],
-        [s0, s1, s2, s3, s5],
-        [s0, s3, s1, s2, s4, s5],
-        [s1, s3, s2, s4, s5],
-        [s0, s1, s4, s2, s5],
-        [s0, s1, s2, s3, s4, s5]
+      const openPool = bpBits ? [
+        bpBits + ' 안정 확인 후',
+        '사전 ' + bpBits + ' 무난하여',
+        '입욕 전 ' + bpBits + ' 점검 후',
+        bpBits + ' 정상 범위 확인 뒤',
+        '사전 ' + bpBits + ' 측정 마치고',
+        bpBits + ' 및 안색 확인 후',
+        bpBits + ' 양호해 안전히',
+        bpBits + ' 확인하고 미온수 맞춰',
+        '입욕 전 ' + bpBits + ' 및 피부 살핀 뒤',
+        bpBits + ' 안정적이어서 차분히'
+      ] : [
+        '입욕 전 안색·체온 확인 후',
+        '욕실 온도와 물 온도 점검 후',
+        '목욕 전 컨디션·피부 살핀 뒤',
+        '배뇨 여부와 기력 확인 후',
+        '어지럼 유무 먼저 여쭌 뒤',
+        '관절 불편감 점검 후',
+        '실내 난방·미끄럼매트 확인 뒤',
+        '전담 2인 호흡 맞추어',
+        '수급자 목욕 의사 확인 후',
+        '체온 저하 예방 조치 후'
       ];
-      return { stype, body: orderings[ord].join(' ') };
+      const corePool = hasCar ? [
+        mth + '으로 전신 세신·세발 완료함.',
+        mth + ' 입욕 후 보습 로션 도포함.',
+        '2인 1조로 ' + mth + ' 세신 및 물기 정돈함.',
+        mth + '으로 머리·등·발까지 꼼꼼히 씻겨드림.',
+        mth + ' 세신 후 손발톱 정리·보온 환복 마침.',
+        '안전 부축 아래 ' + mth + ' 및 구강 정돈 완료함.',
+        mth + '으로 전신 청결 및 등 마사지 진행함.',
+        mth + ' 입욕 후 깨끗한 의복으로 갈아입혀드림.',
+        '미온수로 ' + mth + ' 세신하고 피부 보습 챙김.',
+        mth + '으로 두피·피부 주름 부위까지 세심히 씻김.',
+        mth + ' 진행 중 체온·호흡 살피며 안전히 마침.',
+        mth + ' 세신 후 욕실·주변 정돈까지 깔끔히 마침.'
+      ] : [
+        mth + '으로 미온수 전신 세신 완료함.',
+        '가정 욕실에서 안전손잡이 보조하며 ' + mth + ' 마침.',
+        '2인 부축 아래 ' + mth + ' 세발·보습 케어함.',
+        mth + '으로 전신 청결 및 환복까지 도와드림.',
+        '미끄럼 방지 확인 후 ' + mth + '으로 꼼꼼히 씻겨드림.',
+        mth + ' 후 물기 제거·전신 보습 로션 발라드림.',
+        '편안한 자세로 기대시게 해 ' + mth + ' 안전히 마침.',
+        mth + '으로 세신·손발톱 정리 및 위생 정돈함.',
+        '온수 상태 맞추어 ' + mth + ' 및 보온 환복 완료함.',
+        mth + ' 진행하며 피부 발적 유무 함께 살핌.',
+        '욕실 환기 조절하며 ' + mth + ' 무리 없이 마침.',
+        mth + ' 완료 후 수건·주변 물기 정돈까지 마침.'
+      ];
+      const closePool = (bSt === '주의' || bSt === '악화') ? [
+        '기력 저하 보여 입욕 시간 단축 조절함.',
+        '다소 피로해하셔서 빠르게 마무리 후 휴식 도움.',
+        '컨디션 저하 관찰되어 보온 유지하며 안정 취하심.'
+      ] : [
+        '어지럼·피부 이상 없이 안정 유지함.',
+        '개운해하시며 수분 섭취 후 휴식함.',
+        '목욕 후 활력·안색 양호함.',
+        '체온 유지 양호하며 편안히 쉬심.',
+        '피부 특이소견 없이 만족감 표현하심.',
+        '호흡 고르고 피로 호소 없이 안정되심.',
+        '미온수 한 잔 드신 뒤 편안히 휴식함.',
+        '전신 보습 후 표정 밝고 컨디션 좋으심.',
+        '어지럼 호소 없으며 다음 일정 안내 마침.',
+        '안색 고르고 따뜻한 상태에서 휴식 이어가심.',
+        '무리 없이 진행되어 컨디션 무난함.',
+        '피부 건조·발적 없이 청결 상태 양호함.'
+      ];
+      return { stype, body: pickSlot(openPool, seed, 0, 101) + ' ' + pickSlot(corePool, seed, 1, 103) + ' ' + pickSlot(closePool, seed, 2, 107) };
     }
 
     if (stype === 'NURSE') {
       const vitBits = [
-        s && s.nurseBp ? '혈압 ' + s.nurseBp + 'mmHg' : '',
-        s && s.nursePulse ? '맥박 ' + s.nursePulse + '회' : '',
+        s && s.nurseBp ? '혈압 ' + s.nurseBp : '',
+        s && s.nursePulse ? '맥박 ' + s.nursePulse : '',
         s && s.nurseTemp ? '체온 ' + s.nurseTemp + '℃' : '',
-        s && s.nurseBst ? '혈당 ' + s.nurseBst + 'mg/dL' : ''
+        s && s.nurseBst ? '혈당 ' + s.nurseBst : ''
       ].filter(Boolean);
-      const openPool = vitBits.length
-        ? [
-            '방문 직후 측정한 활력징후(' + vitBits.join(', ') + ') 및 전신 안색을 토대로 당일 방문간호 사정을 시작함.',
-            '사전 ' + vitBits.join(', ') + ' 확인 결과와 지난 경과를 비교한 뒤 수급자의 자각 증상 유무를 꼼꼼히 문진함.',
-            vitBits.join(', ') + ' 측정 수치를 기록하고 호흡·피부·부종 유무를 순서대로 점검하며 방문간호를 개시함.'
-          ].concat(NURSE_SLOTS.openNoVitals)
-        : NURSE_SLOTS.openNoVitals;
-      const corePool = NURSE_SLOTS.coreNurseBase.slice();
-      if (s && s.nurseBst) {
-        corePool.push('측정된 혈당 수치(' + s.nurseBst + 'mg/dL) 추이와 식사·복약 간 균형을 점검하고 식이 유의사항을 안내함.');
-      }
-      if (s && Array.isArray(s.rfidItems) && s.rfidItems.some(x => /욕창|상처|드레싱/.test(String(x)))) {
-        corePool.push('욕창 호발 부위 및 피부 상태 변화를 면밀히 살피고 체위 변경·위생 간호 관리를 실시함.');
-      }
-      const s0 = pickSlot(openPool, seed, 0, 211);
-      const s1 = pickSlot(corePool, seed, 1, 223);
-      const s2 = pickSlot(NURSE_SLOTS.detailB, seed, 2, 227);
-      const s3 = pickSlot(NURSE_SLOTS.stateC, seed, 3, 229);
-      const s4 = pickSlot(NURSE_SLOTS.emoD, seed, 4, 233);
-      const s5 = pickSlot(NURSE_SLOTS.closeE, seed, 5, 239);
-      const ord = splitmix32(seed, 6, 241) % 8;
-      const orderings = [
-        [s0, s1, s2, s4, s5],
-        [s0, s1, s3, s2, s5],
-        [s1, s2, s3, s4, s5],
-        [s0, s1, s2, s3, s5],
-        [s0, s3, s1, s2, s5],
-        [s1, s3, s2, s4, s5],
-        [s0, s1, s4, s2, s5],
-        [s0, s1, s2, s3, s4, s5]
+      const vitTxt = vitBits.length ? ('활력징후(' + vitBits.join('·') + ') 측정,') : '';
+      const openPool = vitBits.length ? [
+        vitTxt + ' 안색·호흡 살핀 뒤',
+        vitTxt + ' 직전 추이와 비교 후',
+        vitTxt + ' 자각 증상 문진 후',
+        vitTxt + ' 수면·식욕 확인 뒤',
+        vitTxt + ' 부종·피부 점검 후',
+        vitTxt + ' 복약 현황 확인 뒤',
+        vitTxt + ' 어지럼 유무 살핀 후',
+        vitTxt + ' 착석 안정 상태에서',
+        vitTxt + ' 통증 여부 확인 후',
+        vitTxt + ' 전신 컨디션 사정 뒤'
+      ] : [
+        '혈압·맥박·체온 측정 및 안색 살핀 뒤',
+        '밤사이 수면·통증 여부 문진 후',
+        '활력징후·호흡음 점검 결과 안정적이어서',
+        '기초 건강 사정 및 복약 이행 확인 후',
+        '하지 부종·피부 상태 확인 뒤',
+        '어지럼·소화 불편 유무 여쭌 후',
+        '말초 순환·구강 상태 살핀 뒤',
+        '전신 기력 및 수분 섭취 점검 후',
+        '직전 방문 경과와 대조 사정한 뒤',
+        '편안한 자세에서 활력징후 확인 후'
       ];
-      return { stype, body: orderings[ord].join(' ') };
+      const hasWound = Boolean(s && Array.isArray(s.rfidItems) && s.rfidItems.some(x => /욕창|상처|드레싱/.test(String(x))));
+      const carePool = hasWound ? [
+        '욕창 호발 부위 드레싱 및 체위변경 실시함.',
+        '상처 소독·피부 보호 및 압박 예방 간호함.',
+        '피부 발적 부위 위생 처치 및 보습 관리 마침.',
+        '욕창 상태 평가 후 무균 드레싱 교환함.'
+      ] : [
+        '처방 복약 이행 확인 및 만성질환 관리 실시함.',
+        '호흡·부종 점검 후 복약·수분 섭취 지도함.',
+        '전신 컨디션 확인 및 계절 건강교육 진행함.',
+        '약통 정리 점검 및 올바른 투약 시간 안내함.',
+        '관절 가동·발목 펌프 운동 함께 시범 보임.',
+        '피부 건조·압박 부위 확인 및 보습 관리함.',
+        '식사 자세·삼킴 반응 점검 후 영양 안내함.',
+        '배설 리듬·수분 보충 요령 차분히 설명함.',
+        '기립 시 낙상 예방·천천히 걷기 수칙 지도함.',
+        '질환별 이상 징후 시 연락 요령 재안내함.',
+        '구강·손 위생 점검 및 감염 예방 교육 실시함.',
+        '통증 부위 보온·자세 조절 방법 안내 마침.',
+        '실내 온습도·환기 확인 및 호흡 체조 도움.',
+        '간호지시서 범위 내 예방 간호 처치 완료함.'
+      ];
+      const closePool = (bSt === '주의' || bSt === '악화') ? [
+        '컨디션 변화 관찰되어 보호자·센터에 공유함.',
+        '증상 추이 지속 관찰 필요해 주의사항 안내함.',
+        '기력 저하 보여 휴식 권고 및 보호자 연락함.'
+      ] : [
+        '급성 이상 소견 없이 안정 유지함.',
+        '특이사항 없으며 다음 간호 일정 안내함.',
+        '활력 상태 고르며 처치 계획 유지함.',
+        '복약 순응도 양호하고 불편 호소 없음.',
+        '전신 컨디션 무난해 편안히 휴식하심.',
+        '피부·호흡 양호하며 현 관리 지속하기로 함.',
+        '교육 내용 잘 경청하시고 협조적임.',
+        '특이 부작용 없이 안정된 경과 보임.',
+        '보호자께 당일 건강 소견 공유 마침.',
+        '수분 섭취 권고 후 안전히 일정 종료함.',
+        '표정 편안하시고 자각 증상 변동 없음.',
+        '전반적 건강 지표 안정 범위 유지함.'
+      ];
+      return { stype, body: pickSlot(openPool, seed, 0, 211) + ' ' + pickSlot(carePool, seed, 1, 223) + ' ' + pickSlot(closePool, seed, 2, 229) };
     }
 
-    const bSt = (s && s.rfidBodyState) || '양호';
-    const mSt = (s && s.rfidMealState) || '전량섭취';
-    const eSt = (s && s.rfidEmoState) || '안정';
+    const isFam = Boolean(
+      (s && (s.isFamily || s.familyCare || s.isFamilyCare)) ||
+      /가족/.test(svcRaw) ||
+      Number(s && s.minutes) === 60 ||
+      (Number(s && s.minutes) === 90 && /가족|배우자|치매/.test(svcRaw))
+    );
     const stool = Number((s && s.rfidStoolCnt) || 0);
     const urine = Number((s && s.rfidUrineCnt) || 0);
     const cogMin = Number((s && s.cogStimMin) || 0);
+    const excrTxt = (stool > 0 || urine > 0) ? ('배변 ' + stool + '회·배뇨 ' + urine + '회 처리, ') : '';
+    const mealTxt = mSt === '전량섭취' ? '식사 전량 섭취'
+      : (mSt === '1/2이상섭취' ? '식사 1/2 이상 섭취' : '식사량 적어 소량 다회 보충');
 
-    const openPool = stHour < 12
-      ? CARE_SLOTS.openMorning.concat(CARE_SLOTS.openNeutral)
-      : CARE_SLOTS.openAfternoon.concat(CARE_SLOTS.openNeutral);
-    let slot2Pool = mSt === '전량섭취' ? CARE_SLOTS.mealGood : (mSt === '1/2이상섭취' ? CARE_SLOTS.mealHalf : CARE_SLOTS.mealLow);
-    if (cogMin > 0) slot2Pool = slot2Pool.concat(CARE_SLOTS.mealCogExtra);
-    const bodySubPool = bSt === '양호' ? CARE_SLOTS.bodyGood : CARE_SLOTS.bodyWarn;
-    const excrSubPool = (stool > 0 || urine > 0) ? CARE_SLOTS.excrExtra : CARE_SLOTS.excrGood;
-    const slot4Pool = eSt === '안정' ? CARE_SLOTS.emoGood : CARE_SLOTS.emoAlert;
+    if (isFam) {
+      const famOpen = (bSt === '주의' || bSt === '악화') ? [
+        '기력 다소 처져 보여 안색부터 살피고,',
+        '컨디션 저하 기색 보여 무리 줄이고,',
+        '피로감 호소하셔서 편안한 자세 잡은 뒤,',
+        '거동 조심스러우셔서 밀착 부축하며,'
+      ] : [
+        '안색·체온 고르며 컨디션 ' + bSt + '해,',
+        '아침 기상 후 혈색 ' + bSt + '해,',
+        '호흡·표정 편안하고 상태 ' + bSt + '해,',
+        '간밤 수면 무난해 컨디션 ' + bSt + '하고,',
+        '기력·반응 양호하고 신체상태 ' + bSt + '해,',
+        '관절 움직임 무리 없어 상태 ' + bSt + '해,',
+        '안정된 리듬 속에 컨디션 ' + bSt + '해,',
+        '식욕·활력 고르며 상태 ' + bSt + '하고,',
+        '피부·구강 상태 무난해 컨디션 ' + bSt + '해,',
+        '대화 반응 명료하고 상태 ' + bSt + '해,',
+        '실내 이동 안정적이며 컨디션 ' + bSt + '해,',
+        '전반적 활력 ' + bSt + '한 가운데'
+      ];
+      const famCore = [
+        excrTxt + mealTxt + ' 및 식후 투약 보조함.',
+        excrTxt + mealTxt + ' 후 세면·구강 위생 도움.',
+        excrTxt + '미온수 수분 보충과 ' + mealTxt + ' 챙김.',
+        excrTxt + mealTxt + ' 및 깨끗한 의복으로 환복 도움.',
+        excrTxt + '착석 자세 잡아드려 ' + mealTxt + ' 완료함.',
+        excrTxt + mealTxt + ' 후 처방약 복용·손 씻기 보조함.',
+        excrTxt + '화장실 안전 부축 및 ' + mealTxt + ' 지원함.',
+        excrTxt + '체위 변경·관절 이완 후 ' + mealTxt + ' 확인함.',
+        excrTxt + mealTxt + ' 및 손발 청결·피부 보습 챙김.',
+        excrTxt + '부드러운 반찬으로 ' + mealTxt + ' 및 복약 확인함.',
+        excrTxt + mealTxt + ' 후 가벼운 실내 걷기 부축함.',
+        excrTxt + '배설 위생 정돈과 ' + mealTxt + ' 보조 마침.',
+        excrTxt + mealTxt + ' 후 말벗으로 정서 교감 나눔.',
+        excrTxt + '낙상 예방 살피며 ' + mealTxt + '·투약 지원함.'
+      ];
+      const famClose = cogMin > 0 ? [
+        '인지자극 활동 60분 병행하며 특이사항 없음.',
+        '달력 지남력·인지교구 함께하며 안정 유지함.',
+        '회상 대화·워크북 60분 진행 후 편안히 쉬심.'
+      ] : (eSt === '안정' ? [
+        '정서 안정 유지하며 특이사항 없음.',
+        '불편 호소 없이 편안히 휴식하심.',
+        '식후 소화 무난하고 안색 좋으심.',
+        '관절 통증 없이 안정된 하루 보내심.',
+        '수분 섭취 양호하며 표정 밝으심.',
+        '어지럼·이상 징후 없이 평온함.',
+        '가족과 담소 나누며 정서 안정됨.',
+        '다음 돌봄 시간까지 안전히 생활하심.',
+        '피로 누적 없이 컨디션 고르게 유지됨.',
+        '복약 부작용 없이 안정 상태 이어짐.',
+        '호흡·수면 리듬 무난해 특이사항 없음.',
+        '전반적 신체 반응 안정적으로 유지됨.'
+      ] : [
+        '정서 기복 관찰되어 차분히 안심시켜 드림.',
+        '다소 불안감 보여 곁에서 손잡고 안정 도움.',
+        '피로 기색 있어 충분한 휴식 취하시도록 살핌.'
+      ]);
+      return { stype: 'CARE', body: pickSlot(famOpen, seed, 0, 307) + ' ' + pickSlot(famCore, seed, 1, 311) + ' ' + pickSlot(famClose, seed, 2, 331) };
+    }
 
-    const s0 = pickSlot(openPool, seed, 0, 307);
-    const s1 = pickSlot(CARE_SLOTS.coreA, seed, 1, 311);
-    const s2 = pickSlot(slot2Pool, seed, 2, 313);
-    const s3a = pickSlot(bodySubPool, seed, 3, 317);
-    const s3b = pickSlot(excrSubPool, seed, 7, 353);
-    const s3 = s3a + ' ' + s3b;
-    const s4 = pickSlot(slot4Pool, seed, 4, 331);
-    const s5 = pickSlot(CARE_SLOTS.close, seed, 5, 337);
-    const ord = splitmix32(seed, 6, 347) % 8;
-    const orderings = [
-      [s0, s1, s2, s4, s5],
-      [s0, s2, s1, s3, s5],
-      [s1, s2, s3, s4, s5],
-      [s0, s1, s3, s2, s5],
-      [s0, s1, s2, s3, s4, s5],
-      [s1, s3, s2, s4, s5],
-      [s0, s2, s3, s1, s4, s5],
-      [s0, s1, s4, s2, s5]
+    const timeTag = stHour < 12 ? '오전' : '오후';
+    const careOpen = (bSt === '주의' || bSt === '악화') ? [
+      timeTag + ' 기력 다소 저하되어 안색·호흡 살피고,',
+      '거동 조심스러우셔서 밀착 부축으로 시작해,',
+      '컨디션 가라앉아 보여 무리 줄인 채,',
+      '표정에 피로감 비쳐 실내 환기 후'
+    ] : (bSt === '호전' ? [
+      timeTag + ' 안색 한결 밝고 몸놀림 수월해,',
+      '컨디션 눈에 띄게 호전되어 자립 격려하며,',
+      '표정 생기 있고 호응 좋으셔서'
+    ] : [
+      timeTag + ' 컨디션 ' + bSt + '하고 안색 고르며,',
+      '안부 확인 결과 활력 ' + bSt + '해,',
+      '실내 환기·온습도 맞춘 뒤 상태 ' + bSt + '해,',
+      '수면 무난하셔서 기력 ' + bSt + '한 가운데',
+      '표정 편안하시고 신체상태 ' + bSt + '해,',
+      '대화 반응 명료하고 컨디션 ' + bSt + '해,',
+      '걸음·호흡 안정적이며 상태 ' + bSt + '해,',
+      '가벼운 스트레칭 후 컨디션 ' + bSt + '해,',
+      '손 위생 후 살핀 혈색 ' + bSt + '해,',
+      '동선 안전 점검 후 상태 ' + bSt + '한 편이라',
+      timeTag + ' 생활 리듬 고르고 상태 ' + bSt + '해,',
+      '기분·식욕 무난하고 컨디션 ' + bSt + '해,',
+      '관절 불편 호소 없이 상태 ' + bSt + '해,',
+      '전반적 건강 상태 ' + bSt + '하여'
+    ]);
+    const careCore = cogMin > 0 ? [
+      excrTxt + '달력 지남력 확인·인지교구 60분 후 ' + mealTxt + ' 도움.',
+      excrTxt + '회상 대화·낱말 잇기 60분 수행 및 ' + mealTxt + ' 확인함.',
+      excrTxt + '그림 맞추기·선 긋기 집중 참여 후 ' + mealTxt + '·투약 챙김.',
+      excrTxt + '손가락 체조·숫자 세기 인지훈련과 ' + mealTxt + ' 지원함.',
+      excrTxt + '색칠·퍼즐 인지자극 진행 후 식탁 정리 함께함.',
+      excrTxt + '일상생활 함께하기(빨래 개기·정돈) 및 ' + mealTxt + ' 마침.',
+      excrTxt + '옛 노래 회상·물건 분류 인지활동 및 복약 보조함.',
+      excrTxt + '시지각 워크북 60분 참여 격려 후 ' + mealTxt + ' 완료함.',
+      excrTxt + '계절·가족 이야기 지남력 활동 후 주변 정돈 함께함.',
+      excrTxt + '인지자극 60분 차분히 수행하고 수분·위생 관리 마침.'
+    ] : [
+      excrTxt + mealTxt + ' 및 식후 투약·개인위생 지원함.',
+      excrTxt + '세면·구강 위생 돕고 ' + mealTxt + ' 챙김.',
+      excrTxt + mealTxt + ' 후 거실·침실 청결 정돈 마침.',
+      excrTxt + '화장실 안전 손잡이 부축 및 ' + mealTxt + ' 확인함.',
+      excrTxt + '소화 편한 반찬 준비해 ' + mealTxt + ' 및 수분 보충함.',
+      excrTxt + '가벼운 관절 이완·실내 보행 후 ' + mealTxt + ' 도움.',
+      excrTxt + mealTxt + ' 후 세탁물 정리·설거지 등 일상 지원함.',
+      excrTxt + '침구 털기·동선 정리 후 ' + mealTxt + '·복약 확인함.',
+      excrTxt + mealTxt + ' 및 깨끗한 의복 환복 보조 완료함.',
+      excrTxt + '따뜻한 물로 손발 청결 돕고 ' + mealTxt + ' 지원함.',
+      excrTxt + '미온수 권해드리며 ' + mealTxt + '·투약 챙김.',
+      excrTxt + mealTxt + ' 후 옛이야기 말벗으로 정서 교감 나눔.',
+      excrTxt + '안전한 보행 보조 및 ' + mealTxt + '·주변 정돈 마침.',
+      excrTxt + '체위 변경·피부 보습 살핀 뒤 ' + mealTxt + ' 확인함.',
+      excrTxt + mealTxt + ' 후 가스·출입 안전 및 정리 정돈 완료함.',
+      excrTxt + '호흡·연하 살피며 ' + mealTxt + ' 및 구강 헹구기 도움.',
+      excrTxt + '실내 온습도 조절과 ' + mealTxt + '·생활 지원 마침.',
+      excrTxt + '배설·위생 케어 정돈 후 ' + mealTxt + ' 및 복약 확인함.'
     ];
-    return { stype: 'CARE', body: orderings[ord].join(' ') };
+    const careClose = (eSt === '안정') ? [
+      '정서 안정 상태이며 특이사항 없음.',
+      '불편 호소 없이 편안히 휴식하심.',
+      '만족감 표현하시며 평온히 마무리함.',
+      '식후 소화 무난하고 안색 고르심.',
+      '피로 누적 없이 안정된 상태 유지함.',
+      '가스·문단속 확인 후 안전히 일정 마침.',
+      '다음 방문 일정 안내하며 밝게 인사드림.',
+      '수분 섭취 양호하고 표정 편안하심.',
+      '특이 이상 징후 없이 케어 종료함.',
+      '보호자께 당일 특이사항 없음 공유함.',
+      '활동 후 호흡 고르고 편안히 쉬심.',
+      '전반적 신체·정서 반응 양호하게 유지됨.',
+      '미온수 컵 비치·환기 후 일정 마무리함.',
+      '대화 호응 좋으시고 컨디션 무난함.'
+    ] : [
+      '다소 불안감 보여 말벗으로 정서 안정 도모함.',
+      '피로 기색 관찰되어 조용히 휴식 취하시게 함.',
+      '손잡아드리며 차분히 대화해 긴장 완화함.'
+    ];
+    return { stype: 'CARE', body: pickSlot(careOpen, seed, 0, 307) + ' ' + pickSlot(careCore, seed, 1, 313) + ' ' + pickSlot(careClose, seed, 2, 331) };
   }
 
   function composeCareRecord(s, opts) {
