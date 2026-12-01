@@ -185,9 +185,9 @@
       <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1E293B;border-bottom:1px solid #334155;flex-shrink:0;gap:8px;">
         <b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_esc(titleTxt)}</b>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button type="button" id="hc-ds-torch" style="display:none;background:#475569;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">플래시 OFF</button>
-          <button type="button" id="hc-ds-auto-btn" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">자동촬영 OFF</button>
-          <button type="button" id="hc-ds-close" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">닫기</button>
+          <button type="button" id="hc-ds-torch" style="display:none;background:#475569;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">플래시</button>
+          <button type="button" id="hc-ds-auto-btn" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">자동 OFF</button>
+          <button type="button" id="hc-ds-close" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">닫기</button>
         </div>
       </div>
       <div id="hc-ds-stage" style="position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;touch-action:none;">
@@ -232,40 +232,37 @@
         </div>
       </div>
       <div id="hc-ds-live-bar" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;">
-        <button type="button" id="hc-ds-live-submit-all" style="display:none;width:100%;background:#15803D;color:#fff;border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:900;cursor:pointer;">담긴 0장 바로 제출</button>
+        <button type="button" id="hc-ds-live-submit-all" style="display:none;width:100%;background:#15803D;color:#fff;border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;">담긴 0장 제출</button>
         <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
           <label style="background:#334155;color:#fff;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">앨범·PDF<input type="file" id="hc-ds-file-pick" accept="image/*,application/pdf" style="display:none;"></label>
-          <button type="button" id="hc-ds-snap" style="background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap;flex:1;max-width:170px;">촬영하기</button>
+          <button type="button" id="hc-ds-snap" style="background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap;flex:1;max-width:170px;">촬영</button>
           <label style="background:#2563EB;color:#fff;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">기본카메라<input type="file" id="hc-ds-native-cam" accept="image/*" capture="environment" style="display:none;"></label>
         </div>
       </div>
       <div id="hc-ds-crop-bar" style="display:none;gap:8px;padding:10px 12px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;flex-direction:column;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-          <div id="hc-ds-crop-hint" style="font-size:11.5px;color:#93C5FD;font-weight:700;">모서리 바깥쪽을 눌러도 바로 잡힙니다</div>
-          <div style="display:flex;gap:5px;flex-shrink:0;">
-            <button type="button" id="hc-ds-crop-auto" style="background:#334155;color:#E2E8F0;border:1px solid #475569;border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;">자동 맞춤</button>
-            <button type="button" id="hc-ds-crop-full" style="background:#334155;color:#E2E8F0;border:1px solid #475569;border-radius:7px;padding:5px 8px;font-size:11.5px;font-weight:800;cursor:pointer;">전체 선택</button>
-            <button type="button" id="hc-ds-crop-skip" style="background:#0F766E;color:#fff;border:0;border-radius:7px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;">크롭 없이 원본 사용</button>
-          </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+          <button type="button" id="hc-ds-crop-auto" style="background:#334155;color:#E2E8F0;border:1px solid #475569;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">자동 맞춤</button>
+          <button type="button" id="hc-ds-crop-full" style="background:#334155;color:#E2E8F0;border:1px solid #475569;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">전체 영역</button>
+          <button type="button" id="hc-ds-crop-skip" style="background:#0F766E;color:#fff;border:0;border-radius:8px;padding:8px 4px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">자르기 생략</button>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" id="hc-ds-crop-retake" style="flex:1;background:#475569;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;">다시 촬영</button>
-          <button type="button" id="hc-ds-crop-go" style="flex:1.6;background:#2563EB;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14.5px;font-weight:900;cursor:pointer;">완료 (평탄화)</button>
+          <button type="button" id="hc-ds-crop-retake" style="flex:1;background:#475569;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;">다시 촬영</button>
+          <button type="button" id="hc-ds-crop-go" style="flex:1.6;background:#2563EB;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14.5px;font-weight:900;cursor:pointer;white-space:nowrap;">자르기 완료</button>
         </div>
       </div>
-      <div id="hc-ds-edit-bar" style="display:none;flex-direction:column;gap:8px;padding:10px 14px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;">
+      <div id="hc-ds-edit-bar" style="display:none;flex-direction:column;gap:8px;padding:10px 12px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;">
         <div id="hc-ds-pages-strip" style="display:none;gap:8px;overflow-x:auto;padding:2px 0 4px;align-items:center;"></div>
-        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="hc-ds-mode-btn" data-mode="orig" style="background:#2563EB;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:900;cursor:pointer;">원본 그대로</button>
-          <button type="button" class="hc-ds-mode-btn" data-mode="magic" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;">밝게 보정</button>
-          <button type="button" class="hc-ds-mode-btn" data-mode="bw" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;">흑백 문서</button>
-          <button type="button" id="hc-ds-rot" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;">90° 회전</button>
-          <button type="button" id="hc-ds-back-crop" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;">모서리 조정</button>
+        <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
+          <button type="button" class="hc-ds-mode-btn" data-mode="orig" style="background:#2563EB;color:#fff;border:0;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;">원본</button>
+          <button type="button" class="hc-ds-mode-btn" data-mode="magic" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">밝게</button>
+          <button type="button" class="hc-ds-mode-btn" data-mode="bw" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">흑백</button>
+          <button type="button" id="hc-ds-rot" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">회전</button>
+          <button type="button" id="hc-ds-back-crop" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:8px 2px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">자르기</button>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" id="hc-ds-retake" style="flex:1;background:#475569;color:#fff;border:0;border-radius:10px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;">다시 촬영</button>
-          ${isMultiPage ? '<button type="button" id="hc-ds-add-next" style="flex:1.25;background:#2563EB;color:#fff;border:0;border-radius:10px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;">+ 다음 장 추가</button>' : ''}
-          <button type="button" id="hc-ds-use" style="flex:1.4;background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:900;cursor:pointer;">${isMultiPage ? '1장 제출하기' : '이 스캔본 사용'}</button>
+          <button type="button" id="hc-ds-retake" style="flex:1;background:#475569;color:#fff;border:0;border-radius:10px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;">다시 촬영</button>
+          ${isMultiPage ? '<button type="button" id="hc-ds-add-next" style="flex:1.15;background:#2563EB;color:#fff;border:0;border-radius:10px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap;">+ 다음 장</button>' : ''}
+          <button type="button" id="hc-ds-use" style="flex:1.35;background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;">${isMultiPage ? '1장 제출' : '사용하기'}</button>
         </div>
       </div>`;
     document.body.appendChild(ov);
@@ -297,14 +294,14 @@
       if (liveSubmitAllBtn) {
         if (cnt > 0) {
           liveSubmitAllBtn.style.display = 'block';
-          liveSubmitAllBtn.textContent = `담긴 ${cnt}장 바로 제출하기`;
+          liveSubmitAllBtn.textContent = `담긴 ${cnt}장 제출`;
         } else {
           liveSubmitAllBtn.style.display = 'none';
         }
       }
       if (useBtn) {
         const totalWithCurrent = cnt + (resultDataUrl ? 1 : 0);
-        useBtn.textContent = `${Math.max(1, totalWithCurrent)}장 제출하기`;
+        useBtn.textContent = `${Math.max(1, totalWithCurrent)}장 제출`;
       }
       if (pagesStripEl) {
         if (cnt === 0) {
@@ -397,10 +394,10 @@
 
     autoBtn.onclick = () => {
       autoSnapOn = !autoSnapOn;
-      autoBtn.textContent = autoSnapOn ? '자동촬영 ON' : '자동촬영 OFF';
+      autoBtn.textContent = autoSnapOn ? '자동 ON' : '자동 OFF';
       autoBtn.style.background = autoSnapOn ? '#2563EB' : '#475569';
       liveStableCnt = 0;
-      statusPill.textContent = autoSnapOn ? '문서를 비추면 자동 촬영됩니다' : '문서를 맞춘 뒤 촬영하기를 누르세요';
+      statusPill.textContent = autoSnapOn ? '문서를 비추면 자동 촬영됩니다' : '문서를 프레임 안에 맞춰주세요';
     };
 
     torchBtn.onclick = async () => {
@@ -410,7 +407,7 @@
       torchOn = !torchOn;
       try {
         await tr.applyConstraints({ advanced: [{ torch: torchOn }] });
-        torchBtn.textContent = torchOn ? '플래시 ON' : '플래시 OFF';
+        torchBtn.textContent = torchOn ? '플래시 ON' : '플래시';
         torchBtn.style.background = torchOn ? '#D97706' : '#475569';
       } catch (_) {
         torchOn = false;
