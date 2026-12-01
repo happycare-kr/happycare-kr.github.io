@@ -174,6 +174,7 @@
   window.openDocScannerModal = function (opts) {
     opts = opts || {};
     const titleTxt = opts.title || '문서 스캔';
+    const isMultiPage = Boolean(opts.multiPage);
     const prevOv = document.getElementById('hc-doc-scanner-overlay');
     if (prevOv) prevOv.remove();
 
@@ -193,9 +194,15 @@
         <div id="hc-ds-live-wrap" style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">
           <video id="hc-ds-video" autoplay playsinline muted style="max-width:100%;max-height:100%;object-fit:contain;display:block;"></video>
           <svg id="hc-ds-live-svg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+            <g id="hc-ds-static-guide" stroke="rgba(255,255,255,0.58)" stroke-width="5" stroke-linecap="round" fill="none">
+              <path d="M 140 210 L 140 130 L 220 130"/>
+              <path d="M 780 130 L 860 130 L 860 210"/>
+              <path d="M 860 790 L 860 870 L 780 870"/>
+              <path d="M 220 870 L 140 870 L 140 790"/>
+            </g>
             <polygon id="hc-ds-live-poly" points="" fill="rgba(37,99,235,0.20)" stroke="#38BDF8" stroke-width="5" stroke-linejoin="round" style="display:none;"></polygon>
           </svg>
-          <div id="hc-ds-status-pill" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.82);color:#E2E8F0;padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:800;white-space:nowrap;pointer-events:none;border:1px solid rgba(148,163,184,0.35);">문서를 맞춘 뒤 촬영하기를 누르세요</div>
+          <div id="hc-ds-status-pill" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.82);color:#E2E8F0;padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:800;white-space:nowrap;pointer-events:none;border:1px solid rgba(148,163,184,0.35);">문서를 프레임 안에 맞춰주세요</div>
         </div>
         <div id="hc-ds-crop-wrap" style="display:none;position:relative;max-width:100%;max-height:100%;pointer-events:none;">
           <img id="hc-ds-crop-img" draggable="false" style="display:block;max-width:94vw;max-height:calc(100vh - 205px);object-fit:contain;pointer-events:none;">
@@ -224,10 +231,13 @@
           </div>
         </div>
       </div>
-      <div id="hc-ds-live-bar" style="display:flex;gap:8px;padding:11px 12px;background:#1E293B;border-top:1px solid #334155;justify-content:center;align-items:center;flex-shrink:0;">
-        <label style="background:#334155;color:#fff;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">앨범·PDF<input type="file" id="hc-ds-file-pick" accept="image/*,application/pdf" style="display:none;"></label>
-        <button type="button" id="hc-ds-snap" style="background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap;flex:1;max-width:170px;">촬영하기</button>
-        <label style="background:#2563EB;color:#fff;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">기본카메라<input type="file" id="hc-ds-native-cam" accept="image/*" capture="environment" style="display:none;"></label>
+      <div id="hc-ds-live-bar" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;">
+        <button type="button" id="hc-ds-live-submit-all" style="display:none;width:100%;background:#15803D;color:#fff;border:0;border-radius:10px;padding:10px;font-size:14px;font-weight:900;cursor:pointer;">담긴 0장 바로 제출</button>
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center;">
+          <label style="background:#334155;color:#fff;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">앨범·PDF<input type="file" id="hc-ds-file-pick" accept="image/*,application/pdf" style="display:none;"></label>
+          <button type="button" id="hc-ds-snap" style="background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px 22px;font-size:15px;font-weight:900;cursor:pointer;white-space:nowrap;flex:1;max-width:170px;">촬영하기</button>
+          <label style="background:#2563EB;color:#fff;border-radius:10px;padding:11px 12px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;">기본카메라<input type="file" id="hc-ds-native-cam" accept="image/*" capture="environment" style="display:none;"></label>
+        </div>
       </div>
       <div id="hc-ds-crop-bar" style="display:none;gap:8px;padding:10px 12px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;flex-direction:column;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
@@ -244,6 +254,7 @@
         </div>
       </div>
       <div id="hc-ds-edit-bar" style="display:none;flex-direction:column;gap:8px;padding:10px 14px;background:#1E293B;border-top:1px solid #334155;flex-shrink:0;">
+        <div id="hc-ds-pages-strip" style="display:none;gap:8px;overflow-x:auto;padding:2px 0 4px;align-items:center;"></div>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
           <button type="button" class="hc-ds-mode-btn" data-mode="orig" style="background:#2563EB;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:900;cursor:pointer;">원본 그대로</button>
           <button type="button" class="hc-ds-mode-btn" data-mode="magic" style="background:#334155;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;">밝게 보정</button>
@@ -252,8 +263,9 @@
           <button type="button" id="hc-ds-back-crop" style="background:#475569;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;">모서리 조정</button>
         </div>
         <div style="display:flex;gap:8px;">
-          <button type="button" id="hc-ds-retake" style="flex:1;background:#475569;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;">다시 촬영</button>
-          <button type="button" id="hc-ds-use" style="flex:1.4;background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14.5px;font-weight:900;cursor:pointer;">이 스캔본 사용</button>
+          <button type="button" id="hc-ds-retake" style="flex:1;background:#475569;color:#fff;border:0;border-radius:10px;padding:11px;font-size:13.5px;font-weight:800;cursor:pointer;">다시 촬영</button>
+          ${isMultiPage ? '<button type="button" id="hc-ds-add-next" style="flex:1.25;background:#2563EB;color:#fff;border:0;border-radius:10px;padding:11px;font-size:13.5px;font-weight:900;cursor:pointer;">+ 다음 장 추가</button>' : ''}
+          <button type="button" id="hc-ds-use" style="flex:1.4;background:#16A34A;color:#fff;border:0;border-radius:10px;padding:11px;font-size:14px;font-weight:900;cursor:pointer;">${isMultiPage ? '1장 제출하기' : '이 스캔본 사용'}</button>
         </div>
       </div>`;
     document.body.appendChild(ov);
@@ -272,11 +284,77 @@
     let livePrevCorners = null;
     let liveStableCnt = 0;
     let isLiveActive = true;
+    const capturedPages = [];
+
+    const pagesStripEl = document.getElementById('hc-ds-pages-strip');
+    const liveSubmitAllBtn = document.getElementById('hc-ds-live-submit-all');
+    const useBtn = document.getElementById('hc-ds-use');
+    const addNextBtn = document.getElementById('hc-ds-add-next');
+
+    const renderMultiPageUi = () => {
+      if (!isMultiPage) return;
+      const cnt = capturedPages.length;
+      if (liveSubmitAllBtn) {
+        if (cnt > 0) {
+          liveSubmitAllBtn.style.display = 'block';
+          liveSubmitAllBtn.textContent = `담긴 ${cnt}장 바로 제출하기`;
+        } else {
+          liveSubmitAllBtn.style.display = 'none';
+        }
+      }
+      if (useBtn) {
+        const totalWithCurrent = cnt + (resultDataUrl ? 1 : 0);
+        useBtn.textContent = `${Math.max(1, totalWithCurrent)}장 제출하기`;
+      }
+      if (pagesStripEl) {
+        if (cnt === 0) {
+          pagesStripEl.style.display = 'none';
+          pagesStripEl.innerHTML = '';
+        } else {
+          pagesStripEl.style.display = 'flex';
+          pagesStripEl.innerHTML = capturedPages.map((pg, idx) => `
+            <div style="position:relative;flex-shrink:0;width:44px;height:56px;border-radius:6px;overflow:hidden;border:1.5px solid #60A5FA;background:#0F172A;">
+              <img src="${pg.dataUrl}" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <span style="position:absolute;left:2px;top:2px;background:rgba(15,23,42,0.85);color:#fff;font-size:10px;font-weight:900;padding:1px 4px;border-radius:4px;">${idx + 1}</span>
+              <button type="button" data-rm-idx="${idx}" style="position:absolute;right:1px;top:1px;width:16px;height:16px;border-radius:99px;border:0;background:rgba(220,38,38,0.92);color:#fff;font-size:10px;font-weight:900;line-height:16px;padding:0;cursor:pointer;">×</button>
+            </div>
+          `).join('');
+          pagesStripEl.querySelectorAll('[data-rm-idx]').forEach((btn) => {
+            btn.onclick = () => {
+              const i = Number(btn.getAttribute('data-rm-idx'));
+              if (!Number.isNaN(i) && i >= 0 && i < capturedPages.length) {
+                capturedPages.splice(i, 1);
+                renderMultiPageUi();
+              }
+            };
+          });
+        }
+      }
+    };
+
+    const dataUrlToScanFile = async (dUrl, pageNo) => {
+      const blob = await (await fetch(dUrl)).blob();
+      const fname = `doc_scan_${Date.now()}_p${pageNo}.jpg`;
+      return new File([blob], fname, { type: 'image/jpeg' });
+    };
+
+    const submitAllPagesAndClose = async () => {
+      const files = capturedPages.map((p) => p.file);
+      const urls = capturedPages.map((p) => p.dataUrl);
+      if (!files.length) return;
+      closeAll();
+      if (typeof opts.onCaptureMulti === 'function') {
+        opts.onCaptureMulti(files, urls);
+      } else if (typeof opts.onCapture === 'function') {
+        for (let i = 0; i < files.length; i++) opts.onCapture(files[i], urls[i]);
+      }
+    };
 
     const stageEl = document.getElementById('hc-ds-stage');
     const liveWrap = document.getElementById('hc-ds-live-wrap');
     const video = document.getElementById('hc-ds-video');
     const livePoly = document.getElementById('hc-ds-live-poly');
+    const staticGuide = document.getElementById('hc-ds-static-guide');
     const statusPill = document.getElementById('hc-ds-status-pill');
     const autoBtn = document.getElementById('hc-ds-auto-btn');
     const torchBtn = document.getElementById('hc-ds-torch');
@@ -297,9 +375,11 @@
     const edgeHdls = Array.from(ov.querySelectorAll('.hc-ds-edge-hdl'));
 
     let dragRafId = 0;
+    let liveRafId = 0;
     const stopLiveTrack = () => {
       isLiveActive = false;
       if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+      if (liveRafId) { cancelAnimationFrame(liveRafId); liveRafId = 0; }
     };
     const stopStream = () => {
       stopLiveTrack();
@@ -791,65 +871,120 @@
 
     const startLiveTrack = () => {
       if (liveTimer) clearInterval(liveTimer);
+      if (liveRafId) cancelAnimationFrame(liveRafId);
       isLiveActive = true;
       liveStableCnt = 0;
       livePrevCorners = null;
       let missCnt = 0;
-      let smoothCorners = null;
+      let targetLiveCorners = null;
+      let displayLiveCorners = null;
       let inFlight = false;
       livePoly.style.display = 'none';
-      const probeCanvas = document.createElement('canvas');
+      if (staticGuide) staticGuide.style.display = 'block';
+      statusPill.textContent = '문서를 프레임 안에 맞춰주세요';
+      statusPill.style.background = 'rgba(15,23,42,0.82)';
 
-      liveTimer = setInterval(() => {
+      const srvCanvas = document.createElement('canvas');
+
+      // 60fps 부드러운 라이브 폴리곤 보간 루프
+      const liveRenderLoop = () => {
+        if (!isLiveActive || liveWrap.style.display === 'none') {
+          liveRafId = 0;
+          return;
+        }
+        if (targetLiveCorners) {
+          if (!displayLiveCorners) {
+            displayLiveCorners = targetLiveCorners.map((p) => [p[0], p[1]]);
+          } else {
+            const alpha = 0.28;
+            displayLiveCorners = displayLiveCorners.map((p, i) => [
+              p[0] + (targetLiveCorners[i][0] - p[0]) * alpha,
+              p[1] + (targetLiveCorners[i][1] - p[1]) * alpha
+            ]);
+          }
+          drawLiveQuad(displayLiveCorners);
+        }
+        liveRafId = requestAnimationFrame(liveRenderLoop);
+      };
+      liveRafId = requestAnimationFrame(liveRenderLoop);
+
+      // 320ms 간격 DocAligner fast=true 추론 (288px 초저용량 JPEG)
+      liveTimer = setInterval(async () => {
         if (!isLiveActive || inFlight || !video.videoWidth || !video.videoHeight || liveWrap.style.display === 'none') return;
         inFlight = true;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 1200) : null;
         try {
-          const res = _detectQuadOnDevice(video, video.videoWidth, video.videoHeight, probeCanvas, 180);
-          if (res.corners && res.corners.length === 4) {
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const sw = 288, sh = Math.max(160, Math.round(sw * (vh / vw)));
+          srvCanvas.width = sw; srvCanvas.height = sh;
+          srvCanvas.getContext('2d').drawImage(video, 0, 0, sw, sh);
+          const b64 = srvCanvas.toDataURL('image/jpeg', 0.60);
+          const pin = (typeof window.getAppAuthPin === 'function') ? window.getAppAuthPin() : '';
+          const r = await fetch('/api/erp/doc_scanner/detect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-HC-Auth': pin, 'X-HC-Mobile-App': '1' },
+            body: JSON.stringify({ authKey: pin, imageBase64: b64, fast: true }),
+            signal: ctrl ? ctrl.signal : undefined
+          });
+          const j = await r.json();
+          if (!isLiveActive || liveWrap.style.display === 'none') {
+            if (tid) clearTimeout(tid);
+            inFlight = false;
+            return;
+          }
+          if (j && j.ok && j.detected && Array.isArray(j.corners) && j.corners.length === 4) {
             missCnt = 0;
-            const ord = _orderQuadNorm(res.corners);
-            if (!smoothCorners) {
-              smoothCorners = ord.map((p) => [p[0], p[1]]);
-            } else {
-              const alpha = 0.45;
-              smoothCorners = smoothCorners.map((p, i) => [
-                p[0] * (1 - alpha) + ord[i][0] * alpha,
-                p[1] * (1 - alpha) + ord[i][1] * alpha
-              ]);
-            }
-            drawLiveQuad(smoothCorners);
-            if (autoSnapOn && livePrevCorners && res.confidence >= 0.42) {
+            const ord = _orderQuadNorm(j.corners);
+            targetLiveCorners = ord;
+            if (staticGuide) staticGuide.style.display = 'none';
+            if (autoSnapOn && livePrevCorners) {
               let maxMove = 0;
               for (let i = 0; i < 4; i++) {
                 maxMove = Math.max(
                   maxMove,
-                  Math.abs(smoothCorners[i][0] - livePrevCorners[i][0]),
-                  Math.abs(smoothCorners[i][1] - livePrevCorners[i][1])
+                  Math.abs(ord[i][0] - livePrevCorners[i][0]),
+                  Math.abs(ord[i][1] - livePrevCorners[i][1])
                 );
               }
               liveStableCnt = (maxMove < 0.025) ? (liveStableCnt + 1) : 0;
-              if (liveStableCnt >= 4) {
+              if (liveStableCnt >= 3) {
+                if (tid) clearTimeout(tid);
+                inFlight = false;
                 captureAndPrepareCrop(
                   video.videoWidth,
                   video.videoHeight,
                   (c, tw, th) => c.drawImage(video, 0, 0, tw, th),
-                  smoothCorners
+                  ord
                 );
+                return;
               }
+              statusPill.textContent = '문서 인식됨 · 움직이지 마세요';
+              statusPill.style.background = 'rgba(21,128,61,0.92)';
+            } else {
+              statusPill.textContent = '문서 테두리 인식됨 · 촬영하기를 누르세요';
+              statusPill.style.background = 'rgba(21,128,61,0.92)';
             }
-            livePrevCorners = smoothCorners.map((p) => [p[0], p[1]]);
+            livePrevCorners = ord.map((p) => [p[0], p[1]]);
           } else {
             missCnt += 1;
             if (missCnt >= 3) {
+              targetLiveCorners = null;
+              displayLiveCorners = null;
               livePoly.style.display = 'none';
-              smoothCorners = null;
+              if (staticGuide) staticGuide.style.display = 'block';
               livePrevCorners = null;
               liveStableCnt = 0;
+              statusPill.textContent = '문서를 프레임 안에 맞춰주세요';
+              statusPill.style.background = 'rgba(15,23,42,0.82)';
             }
           }
-        } catch (_) {}
+        } catch (_) {
+          // 네트워크 일시 지연 시 기존 상태 유지
+        }
+        if (tid) clearTimeout(tid);
         inFlight = false;
-      }, 220);
+      }, 320);
     };
 
     const handlePickedFile = (ev) => {
@@ -910,6 +1045,17 @@
 
     document.getElementById('hc-ds-crop-skip').onclick = async () => {
       if (!srcRawDataUrl) return;
+      if (isMultiPage) {
+        resultDataUrl = srcRawDataUrl;
+        cropWrap.style.display = 'none';
+        cropBar.style.display = 'none';
+        outCanvas.style.display = 'none';
+        resImg.src = resultDataUrl;
+        resImg.style.display = 'block';
+        editBar.style.display = 'flex';
+        renderMultiPageUi();
+        return;
+      }
       const blob = await (await fetch(srcRawDataUrl)).blob();
       const fname = 'doc_orig_' + Date.now() + '.jpg';
       const fObj = new File([blob], fname, { type: 'image/jpeg' });
@@ -923,13 +1069,16 @@
       cropBar.style.display = 'none';
       editBar.style.display = 'flex';
       await runProcessScan(true);
+      renderMultiPageUi();
     };
 
     const backToCamera = () => {
       cropWrap.style.display = 'none'; cropBar.style.display = 'none';
       resImg.style.display = 'none'; outCanvas.style.display = 'none'; editBar.style.display = 'none';
+      resultDataUrl = '';
       if (rotBadge) rotBadge.style.display = 'none';
       if (loupeEl) loupeEl.style.display = 'none';
+      renderMultiPageUi();
       if (stream) {
         liveWrap.style.display = 'flex'; liveBar.style.display = 'flex';
         startLiveTrack();
@@ -951,8 +1100,31 @@
     });
     document.getElementById('hc-ds-rot').onclick = () => { rotDeg = (rotDeg + 90) % 360; runProcessScan(false); };
 
+    if (addNextBtn) {
+      addNextBtn.onclick = async () => {
+        if (!resultDataUrl) return;
+        const fObj = await dataUrlToScanFile(resultDataUrl, capturedPages.length + 1);
+        capturedPages.push({ file: fObj, dataUrl: resultDataUrl });
+        rotDeg = 0;
+        scanMode = 'orig';
+        backToCamera();
+      };
+    }
+
+    if (liveSubmitAllBtn) {
+      liveSubmitAllBtn.onclick = async () => {
+        await submitAllPagesAndClose();
+      };
+    }
+
     document.getElementById('hc-ds-use').onclick = async () => {
       if (!resultDataUrl) return;
+      if (isMultiPage) {
+        const fObj = await dataUrlToScanFile(resultDataUrl, capturedPages.length + 1);
+        capturedPages.push({ file: fObj, dataUrl: resultDataUrl });
+        await submitAllPagesAndClose();
+        return;
+      }
       const blob = await (await fetch(resultDataUrl)).blob();
       const fname = 'doc_scan_' + Date.now() + '.jpg';
       const fObj = new File([blob], fname, { type: 'image/jpeg' });
