@@ -1,8 +1,11 @@
-// L1 장기요양 통합앱 PWA Service Worker (v71 no-store + trycloudflare 만료 시 고정입구 자동 복구 + Web Push 알림 수신·자동설정·딥링크)
+// L1 장기요양 통합앱 PWA Service Worker (v72 정적 앱셸 Stale-While-Revalidate + trycloudflare 만료 복구 + Web Push)
+const SHELL_CACHE = 'l1-shell-v72';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 self.addEventListener('fetch', (e) => {
@@ -29,6 +32,42 @@ self.addEventListener('fetch', (e) => {
         .catch(() => fallbackResp())
     );
     return;
+  }
+  const reqUrl = new URL(e.request.url);
+  if (reqUrl.origin === self.location.origin) {
+    const p = reqUrl.pathname || '/';
+    if (p.startsWith('/api/') || p.startsWith('/app_data/')) {
+      e.respondWith(fetch(e.request, { cache: 'no-store' }));
+      return;
+    }
+    const isShellAsset = (
+      p === '/' ||
+      p === '/care_app.html' ||
+      p === '/l1_narrative_engine.js' ||
+      p === '/l1_doc_scanner.js' ||
+      p === '/manifest.json' ||
+      p === '/happycare_app.ico' ||
+      p.startsWith('/assets/')
+    );
+    if (isShellAsset) {
+      e.respondWith((async () => {
+        const cache = await caches.open(SHELL_CACHE);
+        const cached = await cache.match(e.request);
+        const netPromise = fetch(e.request, { cache: 'no-cache' }).then((resp) => {
+          if (resp && resp.ok) {
+            try { cache.put(e.request, resp.clone()); } catch (_) {}
+          }
+          return resp;
+        }).catch(() => null);
+        if (cached) {
+          e.waitUntil(netPromise);
+          return cached;
+        }
+        const netResp = await netPromise;
+        return netResp || Response.error();
+      })());
+      return;
+    }
   }
   e.respondWith(fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request)));
 });
