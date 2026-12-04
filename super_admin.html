@@ -10,106 +10,104 @@
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <title>L1 SaaS 본사 구독 · 기관 관리</title>
-<style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; background: #F4F6FA; color: #0F172A; font-family: 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-variant-emoji: text; overflow-x: hidden; }
-  .sa-top {
-    background: #1E3A8A; color: #FFF; padding: 10px 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, .18);
-  }
-  .sa-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .sa-title { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; }
-  .sa-badge { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; }
-  .sa-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .btn {
-    border: 1px solid #CBD5E1; background: #FFF; color: #0F172A; border-radius: 6px;
-    padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
-    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-  }
-  .btn:hover { background: #F8FAFC; }
-  .btn.pri { background: #2563EB; border-color: #2563EB; color: #FFF; }
-  .btn.pri:hover { background: #1D4ED8; }
-  .btn.blue { background: #1D4ED8; border-color: #1D4ED8; color: #FFF; }
-  .btn.warn { background: #D97706; border-color: #D97706; color: #FFF; }
-  .btn.danger { background: #DC2626; border-color: #DC2626; color: #FFF; }
-  .btn.xs { padding: 3px 7px; font-size: 11px; border-radius: 4px; }
-  .sa-wrap { max-width: 1420px; margin: 14px auto; padding: 0 14px 28px; display: flex; flex-direction: column; gap: 12px; }
-  .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .kpi-card {
-    background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-  }
-  .kpi-lbl { font-size: 12px; color: #475569; font-weight: 700; margin-bottom: 4px; }
-  .kpi-val { font-size: 22px; font-weight: 900; color: #0F172A; }
-  .kpi-sub { font-size: 11.5px; color: #64748B; margin-top: 3px; font-weight: 700; }
-  .card {
-    background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-  }
-  .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
-  .fpill {
-    border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; border-radius: 999px;
-    padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
-  }
-  .fpill.active { background: #2563EB; border-color: #2563EB; color: #FFF; }
-  .search-inp { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; width: 250px; max-width: 100%; }
-  .tbl-wrap { width: 100%; overflow-x: auto; }
-  table.sa-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-  table.sa-tbl th {
-    background: #F8FAFC; color: #334155; font-weight: 900; text-align: left;
-    padding: 8px 7px; border-top: 1px solid #CBD5E1; border-bottom: 2px solid #CBD5E1; white-space: nowrap;
-  }
-  table.sa-tbl td { padding: 8px 7px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; word-break: keep-all; overflow-wrap: break-word; }
-  table.sa-tbl tr:hover td { background: #F8FAFC; }
-  .tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
-  .t-free-unlim { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
-  .t-free-tier { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
-  .t-trial { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-  .t-paid { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-  .st-active { background: #DCFCE7; color: #166534; }
-  .st-expiring { background: #FEF3C7; color: #B45309; }
-  .st-grace { background: #FFEDD5; color: #C2410C; }
-  .st-readonly { background: #FEE2E2; color: #B91C1C; }
-  .st-locked { background: #7F1D1D; color: #FFF; }
-  .feat-badge { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 800; margin: 1px; background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
-  .feat-off { background: #F4F6FA; color: #94A3B8; border-color: #E2E8F0; text-decoration: line-through; }
-  .act-cell { display: flex; gap: 4px; flex-wrap: wrap; max-width: 245px; }
-  .srv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 12.5px; line-height: 1.65; }
-  @media (max-width: 900px) { .srv-grid { grid-template-columns: 1fr; } }
-  .srv-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 11px 13px; word-break: keep-all; overflow-wrap: break-word; }
-  .md-bg {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, .62); z-index: 9000;
-    display: none; align-items: center; justify-content: center; padding: 14px;
-  }
-  .md-bg.open { display: flex; }
-  .md-box {
-    background: #FFF; border-radius: 12px; width: 100%; max-width: 680px; max-height: 90vh;
-    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 40px rgba(15,23,42,.35);
-  }
-  .md-head {
-    background: #1E3A8A; color: #FFF; padding: 11px 15px; display: flex;
-    align-items: center; justify-content: space-between; font-weight: 900; font-size: 14px;
-  }
-  .md-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
-  .md-foot { padding: 10px 16px; border-top: 1px solid #E2E8F0; background: #F8FAFC; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 640px) { .fgrid { grid-template-columns: 1fr; } }
-  .fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-  .fld.full { grid-column: 1 / -1; }
-  .fld label { font-weight: 800; color: #334155; }
-  .inp, select.inp, textarea.inp { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; width: 100%; font-family: inherit; }
-  .preset-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; padding: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; }
-  .chk-row { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 10px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 6px; }
-  .chk-row label { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; cursor: pointer; font-size: 12px; }
-  #sa-toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #FFF;
-    padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 800; z-index: 9999; display: none;
-  }
-</style>
+<style>* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #F4F6FA; color: #0F172A; font-family: 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-variant-emoji: text; overflow-x: hidden; }
+.sa-top {
+background: #1E3A8A; color: #FFF; padding: 10px 16px;
+display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+box-shadow: 0 2px 8px rgba(15, 23, 42, .18);
+}
+.sa-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sa-title { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; }
+.sa-badge { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; }
+.sa-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn {
+border: 1px solid #CBD5E1; background: #FFF; color: #0F172A; border-radius: 6px;
+padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
+display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.btn:hover { background: #F8FAFC; }
+.btn.pri { background: #2563EB; border-color: #2563EB; color: #FFF; }
+.btn.pri:hover { background: #1D4ED8; }
+.btn.blue { background: #1D4ED8; border-color: #1D4ED8; color: #FFF; }
+.btn.warn { background: #D97706; border-color: #D97706; color: #FFF; }
+.btn.danger { background: #DC2626; border-color: #DC2626; color: #FFF; }
+.btn.xs { padding: 3px 7px; font-size: 11px; border-radius: 4px; }
+.sa-wrap { max-width: 1420px; margin: 14px auto; padding: 0 14px 28px; display: flex; flex-direction: column; gap: 12px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi-card {
+background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px 14px;
+box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+}
+.kpi-lbl { font-size: 12px; color: #475569; font-weight: 700; margin-bottom: 4px; }
+.kpi-val { font-size: 22px; font-weight: 900; color: #0F172A; }
+.kpi-sub { font-size: 11.5px; color: #64748B; margin-top: 3px; font-weight: 700; }
+.card {
+background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px;
+box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+}
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.fpill {
+border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; border-radius: 999px;
+padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.fpill.active { background: #2563EB; border-color: #2563EB; color: #FFF; }
+.search-inp { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; width: 250px; max-width: 100%; }
+.tbl-wrap { width: 100%; overflow-x: auto; }
+table.sa-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.sa-tbl th {
+background: #F8FAFC; color: #334155; font-weight: 900; text-align: left;
+padding: 8px 7px; border-top: 1px solid #CBD5E1; border-bottom: 2px solid #CBD5E1; white-space: nowrap;
+}
+table.sa-tbl td { padding: 8px 7px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; word-break: keep-all; overflow-wrap: break-word; }
+table.sa-tbl tr:hover td { background: #F8FAFC; }
+.tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
+.t-free-unlim { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+.t-free-tier { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
+.t-trial { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
+.t-paid { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.st-active { background: #DCFCE7; color: #166534; }
+.st-expiring { background: #FEF3C7; color: #B45309; }
+.st-grace { background: #FFEDD5; color: #C2410C; }
+.st-readonly { background: #FEE2E2; color: #B91C1C; }
+.st-locked { background: #7F1D1D; color: #FFF; }
+.feat-badge { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 800; margin: 1px; background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
+.feat-off { background: #F4F6FA; color: #94A3B8; border-color: #E2E8F0; text-decoration: line-through; }
+.act-cell { display: flex; gap: 4px; flex-wrap: wrap; max-width: 245px; }
+.srv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 12.5px; line-height: 1.65; }
+@media (max-width: 900px) { .srv-grid { grid-template-columns: 1fr; } }
+.srv-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 11px 13px; word-break: keep-all; overflow-wrap: break-word; }
+.md-bg {
+position: fixed; inset: 0; background: rgba(15, 23, 42, .62); z-index: 9000;
+display: none; align-items: center; justify-content: center; padding: 14px;
+}
+.md-bg.open { display: flex; }
+.md-box {
+background: #FFF; border-radius: 12px; width: 100%; max-width: 680px; max-height: 90vh;
+display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 40px rgba(15,23,42,.35);
+}
+.md-head {
+background: #1E3A8A; color: #FFF; padding: 11px 15px; display: flex;
+align-items: center; justify-content: space-between; font-weight: 900; font-size: 14px;
+}
+.md-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+.md-foot { padding: 10px 16px; border-top: 1px solid #E2E8F0; background: #F8FAFC; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 640px) { .fgrid { grid-template-columns: 1fr; } }
+.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.fld.full { grid-column: 1 / -1; }
+.fld label { font-weight: 800; color: #334155; }
+.inp, select.inp, textarea.inp { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; width: 100%; font-family: inherit; }
+.preset-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; padding: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; }
+.chk-row { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 10px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 6px; }
+.chk-row label { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; cursor: pointer; font-size: 12px; }
+#sa-toast {
+position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #FFF;
+padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 800; z-index: 9999; display: none;
+}</style>
 </head>
 <body>
 
@@ -431,634 +429,609 @@ let _overview = { tenants: [], kpi: {}, serverInfo: {} };
 let _curFilter = 'ALL';
 let _editAgency = '';
 let _extAgency = '';
-
 function h(s) {
-  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function toast(msg) {
-  const el = document.getElementById('sa-toast');
-  el.textContent = msg;
-  el.style.display = 'block';
-  clearTimeout(window._saToastTimer);
-  window._saToastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+const el = document.getElementById('sa-toast');
+el.textContent = msg;
+el.style.display = 'block';
+clearTimeout(window._saToastTimer);
+window._saToastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
 }
 function closeMd(id) { document.getElementById(id).classList.remove('open'); }
 function getSaPin() { return sessionStorage.getItem('hc_sa_pin') || sessionStorage.getItem('hc_admin_auth_key') || ''; }
-
+const _saEtagCache = (typeof Map !== 'undefined') ? new Map() : null;
 async function saApi(path, body) {
-  const pin = getSaPin();
-  const headers = {};
-  if (pin) headers['X-HC-Super-Auth'] = pin;
-  const opt = { headers, cache: 'no-store' };
-  if (body !== undefined) {
-    opt.method = 'POST';
-    headers['Content-Type'] = 'application/json';
-    opt.body = JSON.stringify(Object.assign({ authKey: pin }, body));
-  }
-  const r = await fetch(path, opt);
-  const j = await r.json().catch(() => ({ ok: false, error: '응답 오류' }));
-  if (r.status === 401 || j.authError) {
-    document.getElementById('sa-auth-bg').classList.add('open');
-    throw new Error(j.error || '본사 관리자 인증이 필요합니다.');
-  }
-  if (!j.ok) throw new Error(j.error || '처리 실패');
-  return j;
+const pin = getSaPin();
+const headers = {};
+if (pin) headers['X-HC-Super-Auth'] = pin;
+const opt = { headers, cache: 'no-store' };
+const isGet = (body === undefined);
+const cached = (isGet && _saEtagCache) ? _saEtagCache.get(path) : null;
+if (cached && cached.etag) headers['If-None-Match'] = cached.etag;
+if (!isGet) {
+if (_saEtagCache) _saEtagCache.clear();
+opt.method = 'POST';
+headers['Content-Type'] = 'application/json';
+opt.body = JSON.stringify(Object.assign({ authKey: pin }, body));
 }
-
+const r = await fetch(path, opt);
+if (isGet && r.status === 304 && cached && cached.data) return cached.data;
+const j = await r.json().catch(() => ({ ok: false, error: '응답 오류' }));
+if (r.status === 401 || j.authError) {
+document.getElementById('sa-auth-bg').classList.add('open');
+throw new Error(j.error || '본사 관리자 인증이 필요합니다.');
+}
+if (!j.ok) throw new Error(j.error || '처리 실패');
+const etag = isGet && r.headers ? r.headers.get('ETag') : null;
+if (etag && _saEtagCache) {
+if (_saEtagCache.size >= 64) _saEtagCache.clear();
+_saEtagCache.set(path, { etag, data: j });
+}
+return j;
+}
 function submitSaAuth() {
-  const pin = (document.getElementById('sa-pin-inp').value || '').trim();
-  if (!pin) { toast('비밀번호를 입력해 주세요.'); return; }
-  sessionStorage.setItem('hc_sa_pin', pin);
-  document.getElementById('sa-auth-bg').classList.remove('open');
-  loadOverview();
+const pin = (document.getElementById('sa-pin-inp').value || '').trim();
+if (!pin) { toast('비밀번호를 입력해 주세요.'); return; }
+sessionStorage.setItem('hc_sa_pin', pin);
+document.getElementById('sa-auth-bg').classList.remove('open');
+loadOverview();
 }
-
 async function loadOverview() {
-  try {
-    const res = await saApi('/api/super/overview');
-    _overview = res;
-    document.getElementById('sa-auth-bg').classList.remove('open');
-    renderKpis(res.kpi || {});
-    renderPendingSignups();
-    renderServerInfo(res.serverInfo || {});
-    renderTenantTable();
-    loadReleasePanel();
-  } catch (e) {
-    toast(e.message || '조회 오류');
-  }
+try {
+const res = await saApi('/api/super/overview');
+_overview = res;
+document.getElementById('sa-auth-bg').classList.remove('open');
+renderKpis(res.kpi || {});
+renderPendingSignups();
+renderServerInfo(res.serverInfo || {});
+renderTenantTable();
+loadReleasePanel();
+} catch (e) {
+toast(e.message || '조회 오류');
 }
-
+}
 function renderPendingSignups() {
-  const pending = Array.isArray(_overview.pendingSignups) ? _overview.pendingSignups : [];
-  const card = document.getElementById('sa-pending-card');
-  const badge = document.getElementById('sa-pending-badge');
-  const tbody = document.getElementById('sa-pending-tbody');
-  if (!card || !tbody) return;
-  if (!pending.length) {
-    card.style.display = 'none';
-    tbody.innerHTML = '';
-    if (badge) badge.textContent = '대기 0건';
-    return;
-  }
-  card.style.display = 'block';
-  if (badge) badge.textContent = '대기 ' + pending.length + '건';
-  tbody.innerHTML = pending.map(r => {
-    const reqKey = r.id || r.agency || '';
-    const svcs = Array.isArray(r.services) ? r.services.join(', ') : (r.services || '방문요양');
-    const memoTxt = [r.prevSystem, r.memo].filter(Boolean).join(' · ') || '-';
-    return '<tr>' +
-      '<td>' + h(String(r.requestedAt || '').replace('T', ' ').slice(0, 16) || '-') + '</td>' +
-      '<td><b>' + h(r.agency) + '</b><div style="font-size:10.5px;color:#64748B;">' + h(r.orgNumber || '') + '</div></td>' +
-      '<td><b>' + h(r.agencyName) + '</b><div style="font-size:11px;color:#475569;">' + h(svcs) + '</div></td>' +
-      '<td>' + h(r.contactName) + '<div style="font-size:11px;color:#475569;">' + h(r.contactPhone) + '</div></td>' +
-      '<td><code>' + h(r.adminLoginId || '원장') + '</code></td>' +
-      '<td style="max-width:220px;word-break:break-word;">' + h(memoTxt) + '</td>' +
-      '<td><div class="act-cell">' +
-        '<button type="button" class="btn xs pri" onclick="approveSignupReq(\'' + h(reqKey) + '\')">1클릭 승인 · 30일 체험</button>' +
-        '<button type="button" class="btn xs danger" onclick="rejectSignupReq(\'' + h(reqKey) + '\')">반려</button>' +
-      '</div></td>' +
-    '</tr>';
-  }).join('');
+const pending = Array.isArray(_overview.pendingSignups) ? _overview.pendingSignups : [];
+const card = document.getElementById('sa-pending-card');
+const badge = document.getElementById('sa-pending-badge');
+const tbody = document.getElementById('sa-pending-tbody');
+if (!card || !tbody) return;
+if (!pending.length) {
+card.style.display = 'none';
+tbody.innerHTML = '';
+if (badge) badge.textContent = '대기 0건';
+return;
 }
-
+card.style.display = 'block';
+if (badge) badge.textContent = '대기 ' + pending.length + '건';
+tbody.innerHTML = pending.map(r => {
+const reqKey = r.id || r.agency || '';
+const svcs = Array.isArray(r.services) ? r.services.join(', ') : (r.services || '방문요양');
+const memoTxt = [r.prevSystem, r.memo].filter(Boolean).join(' · ') || '-';
+return '<tr>' +
+'<td>' + h(String(r.requestedAt || '').replace('T', ' ').slice(0, 16) || '-') + '</td>' +
+'<td><b>' + h(r.agency) + '</b><div style="font-size:10.5px;color:#64748B;">' + h(r.orgNumber || '') + '</div></td>' +
+'<td><b>' + h(r.agencyName) + '</b><div style="font-size:11px;color:#475569;">' + h(svcs) + '</div></td>' +
+'<td>' + h(r.contactName) + '<div style="font-size:11px;color:#475569;">' + h(r.contactPhone) + '</div></td>' +
+'<td><code>' + h(r.adminLoginId || '원장') + '</code></td>' +
+'<td style="max-width:220px;word-break:break-word;">' + h(memoTxt) + '</td>' +
+'<td><div class="act-cell">' +
+'<button type="button" class="btn xs pri" onclick="approveSignupReq(\'' + h(reqKey) + '\')">1클릭 승인 · 30일 체험</button>' +
+'<button type="button" class="btn xs danger" onclick="rejectSignupReq(\'' + h(reqKey) + '\')">반려</button>' +
+'</div></td>' +
+'</tr>';
+}).join('');
+}
 async function approveSignupReq(reqKey) {
-  if (!reqKey) return;
-  try {
-    const res = await saApi('/api/super/signup/approve', { id: reqKey, trialDays: 30, actor: '슈퍼관리자' });
-    toast('기관 30일 무료체험 개통 승인이 완료되었습니다.');
-    await loadOverview();
-    if (res.welcomeMessage) {
-      document.getElementById('welcome-msg-box').value = res.welcomeMessage;
-      document.getElementById('md-welcome').classList.add('open');
-    }
-  } catch (e) {
-    alert(e.message || '승인 처리 실패');
-  }
+if (!reqKey) return;
+try {
+const res = await saApi('/api/super/signup/approve', { id: reqKey, trialDays: 30, actor: '슈퍼관리자' });
+toast('기관 30일 무료체험 개통 승인이 완료되었습니다.');
+await loadOverview();
+if (res.welcomeMessage) {
+document.getElementById('welcome-msg-box').value = res.welcomeMessage;
+document.getElementById('md-welcome').classList.add('open');
 }
-
+} catch (e) {
+alert(e.message || '승인 처리 실패');
+}
+}
 async function rejectSignupReq(reqKey) {
-  if (!reqKey) return;
-  const reason = prompt('반려 사유를 입력하세요 (선택 사항):', '확인 불가');
-  if (reason === null) return;
-  try {
-    await saApi('/api/super/signup/reject', { id: reqKey, reason: reason || '', actor: '슈퍼관리자' });
-    toast('가입 신청을 반려 처리했습니다.');
-    await loadOverview();
-  } catch (e) {
-    alert(e.message || '반려 처리 실패');
-  }
+if (!reqKey) return;
+const reason = prompt('반려 사유를 입력하세요 (선택 사항):', '확인 불가');
+if (reason === null) return;
+try {
+await saApi('/api/super/signup/reject', { id: reqKey, reason: reason || '', actor: '슈퍼관리자' });
+toast('가입 신청을 반려 처리했습니다.');
+await loadOverview();
+} catch (e) {
+alert(e.message || '반려 처리 실패');
 }
-
+}
 function renderKpis(k) {
-  document.getElementById('kpi-total').textContent = (k.total || 0) + '곳';
-  document.getElementById('kpi-paid').textContent = (k.paidCount || 0) + '곳';
-  document.getElementById('kpi-rev').textContent = '월 ' + Number(k.expectedMonthlyRevenue || 0).toLocaleString() + '원';
-  const freeSum = (k.freeUnlimitedCount || 0) + (k.freeTierCount || 0);
-  document.getElementById('kpi-free').textContent = freeSum + '곳';
-  document.getElementById('kpi-free-sub').textContent = `영구무료 ${k.freeUnlimitedCount || 0} / 무료플랜 ${k.freeTierCount || 0}`;
-  document.getElementById('kpi-trial').textContent = (k.trialCount || 0) + '곳';
-  document.getElementById('kpi-warn').textContent = ((k.expiringOrOverdueCount || 0) + (k.lockedCount || 0)) + '곳';
+document.getElementById('kpi-total').textContent = (k.total || 0) + '곳';
+document.getElementById('kpi-paid').textContent = (k.paidCount || 0) + '곳';
+document.getElementById('kpi-rev').textContent = '월 ' + Number(k.expectedMonthlyRevenue || 0).toLocaleString() + '원';
+const freeSum = (k.freeUnlimitedCount || 0) + (k.freeTierCount || 0);
+document.getElementById('kpi-free').textContent = freeSum + '곳';
+document.getElementById('kpi-free-sub').textContent = `영구무료 ${k.freeUnlimitedCount || 0} / 무료플랜 ${k.freeTierCount || 0}`;
+document.getElementById('kpi-trial').textContent = (k.trialCount || 0) + '곳';
+document.getElementById('kpi-warn').textContent = ((k.expiringOrOverdueCount || 0) + (k.lockedCount || 0)) + '곳';
 }
-
 function renderServerInfo(info) {
-  const erpUrl = info.erpUrl || info.fixedPortalUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
-  const appUrl = info.appUrl || 'https://happycare-kr.github.io/go/';
-  const signupUrl = info.signupUrl || 'https://happycare-kr.github.io/go/signup.html';
-  const domainBadge = info.namedConfigured && info.namedHostname
-    ? ('고정 도메인: https://' + info.namedHostname)
-    : (info.isFixedDomain ? ('서비스 도메인: ' + info.publicBaseUrl) : ((info.tunnelActive && info.tunnelUrl) ? ('외부 HTTPS 연결: ' + info.tunnelUrl) : ('로컬 서버: ' + (info.localUrl || window.location.origin))));
-  document.getElementById('sa-url-pill').textContent = domainBadge;
-  document.getElementById('sa-srv-info').innerHTML =
-    '<b>현재 구동 중인 서버 · 저장 경로</b><br>' +
-    '• <b>고객 ERP 접속 주소' + (info.isFixedDomain ? ' (고정 도메인)' : ' (고정 포털 우선)') + ':</b> <code>' + h(erpUrl) + '</code><br>' +
-    '• <b>고객 모바일앱 주소:</b> <code>' + h(appUrl) + '</code><br>' +
-    '• <b>신규 기관 도입 신청서:</b> <code>' + h(signupUrl) + '</code><br>' +
-    (info.quickTunnelUrl ? ('• <b>실시간 임시 터널(진단용):</b> <code>' + h(info.quickTunnelUrl) + '</code><br>') : '') +
-    '• <b>로컬 DB 저장소:</b> <code>' + h(info.dataDir || '-') + '\\&lt;기관기호11자리&gt;</code><br>' +
-    '• <b>사내 NAS 미러:</b> <code>' + h(info.nasDir || '미연결') + '</code> · <b>GAS 동기화:</b> ' + (info.gasSyncEnabled ? '활성' : '비활성(자체서버 단독)');
+const erpUrl = info.erpUrl || info.fixedPortalUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
+const appUrl = info.appUrl || 'https://happycare-kr.github.io/go/';
+const signupUrl = info.signupUrl || 'https://happycare-kr.github.io/go/signup.html';
+const domainBadge = info.namedConfigured && info.namedHostname
+? ('고정 도메인: https://' + info.namedHostname)
+: (info.isFixedDomain ? ('서비스 도메인: ' + info.publicBaseUrl) : ((info.tunnelActive && info.tunnelUrl) ? ('외부 HTTPS 연결: ' + info.tunnelUrl) : ('로컬 서버: ' + (info.localUrl || window.location.origin))));
+document.getElementById('sa-url-pill').textContent = domainBadge;
+document.getElementById('sa-srv-info').innerHTML =
+'<b>현재 구동 중인 서버 · 저장 경로</b><br>' +
+'• <b>고객 ERP 접속 주소' + (info.isFixedDomain ? ' (고정 도메인)' : ' (고정 포털 우선)') + ':</b> <code>' + h(erpUrl) + '</code><br>' +
+'• <b>고객 모바일앱 주소:</b> <code>' + h(appUrl) + '</code><br>' +
+'• <b>신규 기관 도입 신청서:</b> <code>' + h(signupUrl) + '</code><br>' +
+(info.quickTunnelUrl ? ('• <b>실시간 임시 터널(진단용):</b> <code>' + h(info.quickTunnelUrl) + '</code><br>') : '') +
+'• <b>로컬 DB 저장소:</b> <code>' + h(info.dataDir || '-') + '\\&lt;기관기호11자리&gt;</code><br>' +
+'• <b>사내 NAS 미러:</b> <code>' + h(info.nasDir || '미연결') + '</code> · <b>GAS 동기화:</b> ' + (info.gasSyncEnabled ? '활성' : '비활성(자체서버 단독)');
 }
-
 function copyMainLoginUrl() {
-  const info = _overview.serverInfo || {};
-  const u = info.erpUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
-  navigator.clipboard?.writeText(u).then(() => toast('접속 주소 복사 완료: ' + u)).catch(() => prompt('아래 주소를 복사하세요:', u));
+const info = _overview.serverInfo || {};
+const u = info.erpUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
+navigator.clipboard?.writeText(u).then(() => toast('접속 주소 복사 완료: ' + u)).catch(() => prompt('아래 주소를 복사하세요:', u));
 }
-
 function copySignupUrl() {
-  const info = _overview.serverInfo || {};
-  const u = info.signupUrl || 'https://happycare-kr.github.io/go/signup.html';
-  navigator.clipboard?.writeText(u).then(() => toast('가입 신청서 주소 복사 완료: ' + u)).catch(() => prompt('아래 주소를 복사하세요:', u));
+const info = _overview.serverInfo || {};
+const u = info.signupUrl || 'https://happycare-kr.github.io/go/signup.html';
+navigator.clipboard?.writeText(u).then(() => toast('가입 신청서 주소 복사 완료: ' + u)).catch(() => prompt('아래 주소를 복사하세요:', u));
 }
-
 function setFilter(f) {
-  _curFilter = f;
-  document.querySelectorAll('#sa-filter-pills .fpill').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
-  renderTenantTable();
+_curFilter = f;
+document.querySelectorAll('#sa-filter-pills .fpill').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+renderTenantTable();
 }
-
 function billingBadge(t) {
-  const m = {
-    FREE_UNLIMITED: ['t-free-unlim', '영구무료'],
-    FREE_TIER: ['t-free-tier', '무료플랜'],
-    TRIAL: ['t-trial', '무료체험'],
-    PAID: ['t-paid', '유료구독'],
-  };
-  const pair = m[t.billingType] || ['t-paid', t.billingType];
-  return '<span class="tag ' + pair[0] + '">' + pair[1] + '</span>' + (t.planName ? '<div style="font-size:11px;color:#475569;margin-top:2px;">' + h(t.planName) + '</div>' : '');
+const m = {
+FREE_UNLIMITED: ['t-free-unlim', '영구무료'],
+FREE_TIER: ['t-free-tier', '무료플랜'],
+TRIAL: ['t-trial', '무료체험'],
+PAID: ['t-paid', '유료구독'],
+};
+const pair = m[t.billingType] || ['t-paid', t.billingType];
+return '<span class="tag ' + pair[0] + '">' + pair[1] + '</span>' + (t.planName ? '<div style="font-size:11px;color:#475569;margin-top:2px;">' + h(t.planName) + '</div>' : '');
 }
-
 function statusBadge(st) {
-  const m = {
-    ACTIVE: ['st-active', '정상'],
-    EXPIRING: ['st-expiring', '만료임박'],
-    GRACE: ['st-grace', '유예기간'],
-    READONLY: ['st-readonly', '읽기전용'],
-    LOCKED: ['st-locked', '접속잠금'],
-  };
-  const pair = m[st] || ['st-active', st];
-  return '<span class="tag ' + pair[0] + '">' + pair[1] + '</span>';
+const m = {
+ACTIVE: ['st-active', '정상'],
+EXPIRING: ['st-expiring', '만료임박'],
+GRACE: ['st-grace', '유예기간'],
+READONLY: ['st-readonly', '읽기전용'],
+LOCKED: ['st-locked', '접속잠금'],
+};
+const pair = m[st] || ['st-active', st];
+return '<span class="tag ' + pair[0] + '">' + pair[1] + '</span>';
 }
-
 function renderTenantTable() {
-  const q = (document.getElementById('sa-search').value || '').trim().toLowerCase();
-  const list = (_overview.tenants || []).filter(t => {
-    if (_curFilter === 'WARN') {
-      if (!['EXPIRING', 'GRACE', 'READONLY', 'LOCKED'].includes(t.status)) return false;
-    } else if (_curFilter !== 'ALL' && t.billingType !== _curFilter) {
-      return false;
-    }
-    if (q) {
-      const hay = [t.agency, t.orgNumber, t.agencyName, t.contactName, t.contactPhone, t.planName].join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-  const tb = document.getElementById('sa-tenant-tbody');
-  if (!list.length) {
-    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748B;padding:22px;">조건에 맞는 기관이 없습니다.</td></tr>';
-    return;
-  }
-  tb.innerHTML = list.map(t => {
-    const expTxt = t.expiresAt ? (t.expiresAt + (t.daysLeft != null ? (t.daysLeft >= 0 ? ' (D-' + t.daysLeft + ')' : ' (만료+' + Math.abs(t.daysLeft) + '일)') : '')) : '제한없음';
-    const capTxt = (t.maxPatients > 0) ? (t.patientCount + ' / ' + t.maxPatients + '명') : (t.patientCount + '명 / 무제한');
-    const f = t.features || {};
-    const fHtml =
-      '<span class="feat-badge ' + (f.erp ? '' : 'feat-off') + '">ERP</span>' +
-      '<span class="feat-badge ' + (f.messengerApp ? '' : 'feat-off') + '">앱·봇</span>' +
-      '<span class="feat-badge ' + (f.consult ? '' : 'feat-off') + '">관제</span>' +
-      '<span class="feat-badge ' + (f.nhisAuto ? '' : 'feat-off') + '">공단</span>';
-    const lockBtn = t.isInternalProtected
-      ? '<span style="font-size:11px;color:#0F766E;font-weight:800;">직영보호</span>'
-      : ('<button type="button" class="btn xs ' + (t.manualLocked ? 'pri' : 'danger') + '" onclick="toggleLock(\'' + h(t.agency) + '\',' + (!t.manualLocked) + ')">' + (t.manualLocked ? '잠금해제' : '잠금') + '</button>');
-    const linkedAgs = Array.isArray(t.linkedAgencies) ? t.linkedAgencies : [];
-    const linkedBadge = linkedAgs.length > 1
-      ? ('<div style="font-size:10.5px;color:#1D4ED8;font-weight:700;margin-top:2px;">연계 ' + linkedAgs.length + '기관</div>')
-      : '';
-    const lkeyHtml = t.licenseKey
-      ? ('<div style="margin-top:3px;display:flex;align-items:center;gap:4px;"><code style="font-size:10.5px;background:#EFF6FF;color:#1D4ED8;padding:1px 5px;border-radius:4px;font-weight:800;">' + h(t.licenseKey) + '</code><button type="button" class="btn xs" style="padding:1px 5px;font-size:10px;" onclick="copyLicenseKey(\'' + h(t.licenseKey) + '\')">복사</button></div>')
-      : '';
-    return '<tr>' +
-      '<td><b>' + h(t.agency) + '</b><div style="font-size:10.5px;color:#64748B;">' + h(t.orgNumber) + '</div>' + linkedBadge + lkeyHtml + '</td>' +
-      '<td><b>' + h(t.agencyName) + '</b><div style="font-size:11px;color:#475569;">' + h([t.contactName, t.contactPhone].filter(Boolean).join(' · ') || '-') + '</div></td>' +
-      '<td>' + billingBadge(t) + '</td>' +
-      '<td>' + (t.monthlyFee > 0 ? ('<b>' + Number(t.monthlyFee).toLocaleString() + '원</b>') : '<span style="color:#64748B;">0원</span>') + '</td>' +
-      '<td>' + h(expTxt) + '</td>' +
-      '<td>' + h(capTxt) + '<div style="margin-top:3px;"><button type="button" class="btn xs" onclick="openDevicesModal(\'' + h(t.agency) + '\')">PC ' + Number(t.usedPcs || 0) + (Number(t.maxPcs || 0) > 0 ? ('/' + Number(t.maxPcs) + '대') : '대 (무제한)') + '</button></div></td>' +
-      '<td>' + fHtml + '</td>' +
-      '<td>' + statusBadge(t.status) + '</td>' +
-      '<td><div class="act-cell">' +
-        '<button type="button" class="btn xs pri" onclick="quickPlusMonth(\'' + h(t.agency) + '\',' + (t.monthlyFee || 0) + ')">+1개월</button>' +
-        '<button type="button" class="btn xs" onclick="openTenantModal(\'' + h(t.agency) + '\')">설정</button>' +
-        '<button type="button" class="btn xs" onclick="openExtendModal(\'' + h(t.agency) + '\')">입금이력</button>' +
-        lockBtn +
-        '<button type="button" class="btn xs" onclick="downloadTenantZip(\'' + h(t.agency) + '\')">개별백업</button>' +
-        '<button type="button" class="btn xs blue" onclick="openWelcomeFor(\'' + h(t.agency) + '\')">카톡안내</button>' +
-      '</div></td>' +
-    '</tr>';
-  }).join('');
+const q = (document.getElementById('sa-search').value || '').trim().toLowerCase();
+const list = (_overview.tenants || []).filter(t => {
+if (_curFilter === 'WARN') {
+if (!['EXPIRING', 'GRACE', 'READONLY', 'LOCKED'].includes(t.status)) return false;
+} else if (_curFilter !== 'ALL' && t.billingType !== _curFilter) {
+return false;
 }
-
+if (q) {
+const hay = [t.agency, t.orgNumber, t.agencyName, t.contactName, t.contactPhone, t.planName].join(' ').toLowerCase();
+if (!hay.includes(q)) return false;
+}
+return true;
+});
+const tb = document.getElementById('sa-tenant-tbody');
+if (!list.length) {
+tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#64748B;padding:22px;">조건에 맞는 기관이 없습니다.</td></tr>';
+return;
+}
+tb.innerHTML = list.map(t => {
+const expTxt = t.expiresAt ? (t.expiresAt + (t.daysLeft != null ? (t.daysLeft >= 0 ? ' (D-' + t.daysLeft + ')' : ' (만료+' + Math.abs(t.daysLeft) + '일)') : '')) : '제한없음';
+const capTxt = (t.maxPatients > 0) ? (t.patientCount + ' / ' + t.maxPatients + '명') : (t.patientCount + '명 / 무제한');
+const f = t.features || {};
+const fHtml =
+'<span class="feat-badge ' + (f.erp ? '' : 'feat-off') + '">ERP</span>' +
+'<span class="feat-badge ' + (f.messengerApp ? '' : 'feat-off') + '">앱·봇</span>' +
+'<span class="feat-badge ' + (f.consult ? '' : 'feat-off') + '">관제</span>' +
+'<span class="feat-badge ' + (f.nhisAuto ? '' : 'feat-off') + '">공단</span>';
+const lockBtn = t.isInternalProtected
+? '<span style="font-size:11px;color:#0F766E;font-weight:800;">직영보호</span>'
+: ('<button type="button" class="btn xs ' + (t.manualLocked ? 'pri' : 'danger') + '" onclick="toggleLock(\'' + h(t.agency) + '\',' + (!t.manualLocked) + ')">' + (t.manualLocked ? '잠금해제' : '잠금') + '</button>');
+const linkedAgs = Array.isArray(t.linkedAgencies) ? t.linkedAgencies : [];
+const linkedBadge = linkedAgs.length > 1
+? ('<div style="font-size:10.5px;color:#1D4ED8;font-weight:700;margin-top:2px;">연계 ' + linkedAgs.length + '기관</div>')
+: '';
+const lkeyHtml = t.licenseKey
+? ('<div style="margin-top:3px;display:flex;align-items:center;gap:4px;"><code style="font-size:10.5px;background:#EFF6FF;color:#1D4ED8;padding:1px 5px;border-radius:4px;font-weight:800;">' + h(t.licenseKey) + '</code><button type="button" class="btn xs" style="padding:1px 5px;font-size:10px;" onclick="copyLicenseKey(\'' + h(t.licenseKey) + '\')">복사</button></div>')
+: '';
+return '<tr>' +
+'<td><b>' + h(t.agency) + '</b><div style="font-size:10.5px;color:#64748B;">' + h(t.orgNumber) + '</div>' + linkedBadge + lkeyHtml + '</td>' +
+'<td><b>' + h(t.agencyName) + '</b><div style="font-size:11px;color:#475569;">' + h([t.contactName, t.contactPhone].filter(Boolean).join(' · ') || '-') + '</div></td>' +
+'<td>' + billingBadge(t) + '</td>' +
+'<td>' + (t.monthlyFee > 0 ? ('<b>' + Number(t.monthlyFee).toLocaleString() + '원</b>') : '<span style="color:#64748B;">0원</span>') + '</td>' +
+'<td>' + h(expTxt) + '</td>' +
+'<td>' + h(capTxt) + '<div style="margin-top:3px;"><button type="button" class="btn xs" onclick="openDevicesModal(\'' + h(t.agency) + '\')">PC ' + Number(t.usedPcs || 0) + (Number(t.maxPcs || 0) > 0 ? ('/' + Number(t.maxPcs) + '대') : '대 (무제한)') + '</button></div></td>' +
+'<td>' + fHtml + '</td>' +
+'<td>' + statusBadge(t.status) + '</td>' +
+'<td><div class="act-cell">' +
+'<button type="button" class="btn xs pri" onclick="quickPlusMonth(\'' + h(t.agency) + '\',' + (t.monthlyFee || 0) + ')">+1개월</button>' +
+'<button type="button" class="btn xs" onclick="openTenantModal(\'' + h(t.agency) + '\')">설정</button>' +
+'<button type="button" class="btn xs" onclick="openExtendModal(\'' + h(t.agency) + '\')">입금이력</button>' +
+lockBtn +
+'<button type="button" class="btn xs" onclick="downloadTenantZip(\'' + h(t.agency) + '\')">개별백업</button>' +
+'<button type="button" class="btn xs blue" onclick="openWelcomeFor(\'' + h(t.agency) + '\')">카톡안내</button>' +
+'</div></td>' +
+'</tr>';
+}).join('');
+}
 function onBillingTypeChange() {
-  const bt = document.getElementById('t-btype').value;
-  if (bt === 'FREE_UNLIMITED' || bt === 'FREE_TIER') {
-    document.getElementById('t-fee').value = '0';
-    document.getElementById('t-exp').value = '';
-  } else if (bt === 'TRIAL' && !document.getElementById('t-exp').value) {
-    const d = new Date(Date.now() + 30 * 86400000);
-    document.getElementById('t-exp').value = d.toISOString().slice(0, 10);
-  }
+const bt = document.getElementById('t-btype').value;
+if (bt === 'FREE_UNLIMITED' || bt === 'FREE_TIER') {
+document.getElementById('t-fee').value = '0';
+document.getElementById('t-exp').value = '';
+} else if (bt === 'TRIAL' && !document.getElementById('t-exp').value) {
+const d = new Date(Date.now() + 30 * 86400000);
+document.getElementById('t-exp').value = d.toISOString().slice(0, 10);
 }
-
+}
 function applyPreset(kind) {
-  const d30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  if (kind === 'FREE_DIRECT') {
-    document.getElementById('t-btype').value = 'FREE_UNLIMITED';
-    document.getElementById('t-plan').value = '직영 영구무료';
-    document.getElementById('t-fee').value = '0';
-    document.getElementById('t-exp').value = '';
-    document.getElementById('t-max-pts').value = '0';
-    setFeats(true, true, true, true);
-  } else if (kind === 'FREE_PARTNER') {
-    document.getElementById('t-btype').value = 'FREE_UNLIMITED';
-    document.getElementById('t-plan').value = '지인·제휴 영구무료';
-    document.getElementById('t-fee').value = '0';
-    document.getElementById('t-exp').value = '';
-    document.getElementById('t-max-pts').value = '0';
-    setFeats(true, true, false, true);
-  } else if (kind === 'FREE_SMALL') {
-    document.getElementById('t-btype').value = 'FREE_TIER';
-    document.getElementById('t-plan').value = '소규모 무료플랜 (15명)';
-    document.getElementById('t-fee').value = '0';
-    document.getElementById('t-exp').value = '';
-    document.getElementById('t-max-pts').value = '15';
-    setFeats(true, false, false, true);
-  } else if (kind === 'TRIAL_30') {
-    document.getElementById('t-btype').value = 'TRIAL';
-    document.getElementById('t-plan').value = '무료체험 30일';
-    document.getElementById('t-fee').value = '0';
-    document.getElementById('t-exp').value = d30;
-    document.getElementById('t-max-pts').value = '0';
-    setFeats(true, true, false, true);
-  } else if (kind === 'BASIC_30') {
-    document.getElementById('t-btype').value = 'PAID';
-    document.getElementById('t-plan').value = '베이직 (ERP 단독)';
-    document.getElementById('t-fee').value = '30000';
-    if (!document.getElementById('t-exp').value) document.getElementById('t-exp').value = d30;
-    document.getElementById('t-max-pts').value = '50';
-    setFeats(true, false, false, true);
-  } else if (kind === 'PRO_50') {
-    document.getElementById('t-btype').value = 'PAID';
-    document.getElementById('t-plan').value = '프로 (올인원)';
-    document.getElementById('t-fee').value = '50000';
-    if (!document.getElementById('t-exp').value) document.getElementById('t-exp').value = d30;
-    document.getElementById('t-max-pts').value = '0';
-    setFeats(true, true, false, true);
-  }
+const d30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+if (kind === 'FREE_DIRECT') {
+document.getElementById('t-btype').value = 'FREE_UNLIMITED';
+document.getElementById('t-plan').value = '직영 영구무료';
+document.getElementById('t-fee').value = '0';
+document.getElementById('t-exp').value = '';
+document.getElementById('t-max-pts').value = '0';
+setFeats(true, true, true, true);
+} else if (kind === 'FREE_PARTNER') {
+document.getElementById('t-btype').value = 'FREE_UNLIMITED';
+document.getElementById('t-plan').value = '지인·제휴 영구무료';
+document.getElementById('t-fee').value = '0';
+document.getElementById('t-exp').value = '';
+document.getElementById('t-max-pts').value = '0';
+setFeats(true, true, false, true);
+} else if (kind === 'FREE_SMALL') {
+document.getElementById('t-btype').value = 'FREE_TIER';
+document.getElementById('t-plan').value = '소규모 무료플랜 (15명)';
+document.getElementById('t-fee').value = '0';
+document.getElementById('t-exp').value = '';
+document.getElementById('t-max-pts').value = '15';
+setFeats(true, false, false, true);
+} else if (kind === 'TRIAL_30') {
+document.getElementById('t-btype').value = 'TRIAL';
+document.getElementById('t-plan').value = '무료체험 30일';
+document.getElementById('t-fee').value = '0';
+document.getElementById('t-exp').value = d30;
+document.getElementById('t-max-pts').value = '0';
+setFeats(true, true, false, true);
+} else if (kind === 'BASIC_30') {
+document.getElementById('t-btype').value = 'PAID';
+document.getElementById('t-plan').value = '베이직 (ERP 단독)';
+document.getElementById('t-fee').value = '30000';
+if (!document.getElementById('t-exp').value) document.getElementById('t-exp').value = d30;
+document.getElementById('t-max-pts').value = '50';
+setFeats(true, false, false, true);
+} else if (kind === 'PRO_50') {
+document.getElementById('t-btype').value = 'PAID';
+document.getElementById('t-plan').value = '프로 (올인원)';
+document.getElementById('t-fee').value = '50000';
+if (!document.getElementById('t-exp').value) document.getElementById('t-exp').value = d30;
+document.getElementById('t-max-pts').value = '0';
+setFeats(true, true, false, true);
 }
-
+}
 function setFeats(erp, msg, consult, nhis) {
-  document.getElementById('t-f-erp').checked = !!erp;
-  document.getElementById('t-f-msg').checked = !!msg;
-  document.getElementById('t-f-consult').checked = !!consult;
-  document.getElementById('t-f-nhis').checked = !!nhis;
+document.getElementById('t-f-erp').checked = !!erp;
+document.getElementById('t-f-msg').checked = !!msg;
+document.getElementById('t-f-consult').checked = !!consult;
+document.getElementById('t-f-nhis').checked = !!nhis;
 }
-
 function genTempPassword() {
-  const chars = '23456789abcdefghjkmnpqrstuvwxyz';
-  let out = '';
-  for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  document.getElementById('t-login-pw').value = out;
+const chars = '23456789abcdefghjkmnpqrstuvwxyz';
+let out = '';
+for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+document.getElementById('t-login-pw').value = out;
 }
-
 function openTenantModal(ag) {
-  _editAgency = ag || '';
-  const t = (_overview.tenants || []).find(x => x.agency === ag) || null;
-  document.getElementById('md-tenant-title').textContent = t ? ('기관 구독 설정 — ' + t.agencyName) : '신규 고객 기관 개설';
-  const agInp = document.getElementById('t-agency');
-  agInp.value = t ? t.agency : '';
-  agInp.readOnly = Boolean(t);
-  document.getElementById('t-name').value = t ? t.agencyName : '';
-  document.getElementById('t-contact-nm').value = t ? t.contactName : '';
-  document.getElementById('t-contact-ph').value = t ? t.contactPhone : '';
-  document.getElementById('t-login-id').value = t ? (t.adminLoginId || '') : '원장';
-  document.getElementById('t-login-pw').value = '';
-  document.getElementById('t-btype').value = t ? t.billingType : 'TRIAL';
-  document.getElementById('t-plan').value = t ? t.planName : '무료체험 30일';
-  document.getElementById('t-fee').value = t ? String(t.monthlyFee || 0) : '0';
-  document.getElementById('t-exp').value = t ? (t.expiresAt || '') : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-  document.getElementById('t-grace').value = t ? String(t.graceDays != null ? t.graceDays : 7) : '7';
-  document.getElementById('t-exp-action').value = t ? (t.expiredAction || 'READONLY') : 'READONLY';
-  document.getElementById('t-max-pts').value = t ? String(t.maxPatients || 0) : '0';
-  document.getElementById('t-max-pcs').value = t ? String(t.maxPcs != null ? t.maxPcs : 0) : '0';
-  document.getElementById('t-support').value = t ? (t.supportContact || '본사 고객센터') : '본사 고객센터';
-  const linkedList = (t && Array.isArray(t.linkedAgencies)) ? t.linkedAgencies.filter(c => c && c !== t.agency) : [];
-  const linkedEl = document.getElementById('t-linked-ags');
-  if (linkedEl) linkedEl.value = linkedList.join(', ');
-  document.getElementById('t-memo').value = t ? (t.memo || '') : '';
-  const f = (t && t.features) || { erp: true, messengerApp: true, consult: false, nhisAuto: true };
-  setFeats(f.erp, f.messengerApp, f.consult, f.nhisAuto);
-  document.getElementById('btn-t-delete').style.display = (t && !t.isInternalProtected) ? 'inline-flex' : 'none';
-  document.getElementById('md-tenant').classList.add('open');
+_editAgency = ag || '';
+const t = (_overview.tenants || []).find(x => x.agency === ag) || null;
+document.getElementById('md-tenant-title').textContent = t ? ('기관 구독 설정 — ' + t.agencyName) : '신규 고객 기관 개설';
+const agInp = document.getElementById('t-agency');
+agInp.value = t ? t.agency : '';
+agInp.readOnly = Boolean(t);
+document.getElementById('t-name').value = t ? t.agencyName : '';
+document.getElementById('t-contact-nm').value = t ? t.contactName : '';
+document.getElementById('t-contact-ph').value = t ? t.contactPhone : '';
+document.getElementById('t-login-id').value = t ? (t.adminLoginId || '') : '원장';
+document.getElementById('t-login-pw').value = '';
+document.getElementById('t-btype').value = t ? t.billingType : 'TRIAL';
+document.getElementById('t-plan').value = t ? t.planName : '무료체험 30일';
+document.getElementById('t-fee').value = t ? String(t.monthlyFee || 0) : '0';
+document.getElementById('t-exp').value = t ? (t.expiresAt || '') : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+document.getElementById('t-grace').value = t ? String(t.graceDays != null ? t.graceDays : 7) : '7';
+document.getElementById('t-exp-action').value = t ? (t.expiredAction || 'READONLY') : 'READONLY';
+document.getElementById('t-max-pts').value = t ? String(t.maxPatients || 0) : '0';
+document.getElementById('t-max-pcs').value = t ? String(t.maxPcs != null ? t.maxPcs : 0) : '0';
+document.getElementById('t-support').value = t ? (t.supportContact || '본사 고객센터') : '본사 고객센터';
+const linkedList = (t && Array.isArray(t.linkedAgencies)) ? t.linkedAgencies.filter(c => c && c !== t.agency) : [];
+const linkedEl = document.getElementById('t-linked-ags');
+if (linkedEl) linkedEl.value = linkedList.join(', ');
+document.getElementById('t-memo').value = t ? (t.memo || '') : '';
+const f = (t && t.features) || { erp: true, messengerApp: true, consult: false, nhisAuto: true };
+setFeats(f.erp, f.messengerApp, f.consult, f.nhisAuto);
+document.getElementById('btn-t-delete').style.display = (t && !t.isInternalProtected) ? 'inline-flex' : 'none';
+document.getElementById('md-tenant').classList.add('open');
 }
-
 async function saveTenantForm() {
-  const payload = {
-    agency: (document.getElementById('t-agency').value || '').trim(),
-    agencyName: (document.getElementById('t-name').value || '').trim(),
-    contactName: (document.getElementById('t-contact-nm').value || '').trim(),
-    contactPhone: (document.getElementById('t-contact-ph').value || '').trim(),
-    adminLoginId: (document.getElementById('t-login-id').value || '').trim(),
-    adminPassword: (document.getElementById('t-login-pw').value || '').trim(),
-    billingType: document.getElementById('t-btype').value,
-    planName: (document.getElementById('t-plan').value || '').trim(),
-    monthlyFee: Number(document.getElementById('t-fee').value || 0),
-    expiresAt: (document.getElementById('t-exp').value || '').trim(),
-    graceDays: Number(document.getElementById('t-grace').value || 7),
-    expiredAction: document.getElementById('t-exp-action').value,
-    maxPatients: Number(document.getElementById('t-max-pts').value || 0),
-    maxPcs: Number(document.getElementById('t-max-pcs').value || 0),
-    supportContact: (document.getElementById('t-support').value || '').trim(),
-    linkedAgencies: (document.getElementById('t-linked-ags') ? document.getElementById('t-linked-ags').value : '')
-      .split(/[\s,;]+/).map(s => s.replace(/[^0-9]/g, '')).filter(s => s.length === 11),
-    memo: (document.getElementById('t-memo').value || '').trim(),
-    features: {
-      erp: document.getElementById('t-f-erp').checked,
-      messengerApp: document.getElementById('t-f-msg').checked,
-      consult: document.getElementById('t-f-consult').checked,
-      nhisAuto: document.getElementById('t-f-nhis').checked,
-    },
-  };
-  try {
-    const res = await saApi('/api/super/tenant/save', payload);
-    closeMd('md-tenant');
-    toast('기관 구독 정보가 저장되었습니다.');
-    await loadOverview();
-    if (res.created || payload.adminPassword) {
-      document.getElementById('welcome-msg-box').value = res.welcomeMessage || '';
-      document.getElementById('md-welcome').classList.add('open');
-    }
-  } catch (e) {
-    alert(e.message || '저장 실패');
-  }
+const payload = {
+agency: (document.getElementById('t-agency').value || '').trim(),
+agencyName: (document.getElementById('t-name').value || '').trim(),
+contactName: (document.getElementById('t-contact-nm').value || '').trim(),
+contactPhone: (document.getElementById('t-contact-ph').value || '').trim(),
+adminLoginId: (document.getElementById('t-login-id').value || '').trim(),
+adminPassword: (document.getElementById('t-login-pw').value || '').trim(),
+billingType: document.getElementById('t-btype').value,
+planName: (document.getElementById('t-plan').value || '').trim(),
+monthlyFee: Number(document.getElementById('t-fee').value || 0),
+expiresAt: (document.getElementById('t-exp').value || '').trim(),
+graceDays: Number(document.getElementById('t-grace').value || 7),
+expiredAction: document.getElementById('t-exp-action').value,
+maxPatients: Number(document.getElementById('t-max-pts').value || 0),
+maxPcs: Number(document.getElementById('t-max-pcs').value || 0),
+supportContact: (document.getElementById('t-support').value || '').trim(),
+linkedAgencies: (document.getElementById('t-linked-ags') ? document.getElementById('t-linked-ags').value : '')
+.split(/[\s,;]+/).map(s => s.replace(/[^0-9]/g, '')).filter(s => s.length === 11),
+memo: (document.getElementById('t-memo').value || '').trim(),
+features: {
+erp: document.getElementById('t-f-erp').checked,
+messengerApp: document.getElementById('t-f-msg').checked,
+consult: document.getElementById('t-f-consult').checked,
+nhisAuto: document.getElementById('t-f-nhis').checked,
+},
+};
+try {
+const res = await saApi('/api/super/tenant/save', payload);
+closeMd('md-tenant');
+toast('기관 구독 정보가 저장되었습니다.');
+await loadOverview();
+if (res.created || payload.adminPassword) {
+document.getElementById('welcome-msg-box').value = res.welcomeMessage || '';
+document.getElementById('md-welcome').classList.add('open');
 }
-
+} catch (e) {
+alert(e.message || '저장 실패');
+}
+}
 async function deleteCurrentTenant() {
-  if (!_editAgency) return;
-  if (!confirm('기관 [' + _editAgency + '] 을 구독 목록에서 삭제하시겠습니까?')) return;
-  const delData = confirm('해당 기관의 데이터 폴더도 함께 삭제할까요? (취소 시 데이터는 서버에 보존됩니다)');
-  try {
-    await saApi('/api/super/tenant/delete', { agency: _editAgency, deleteData: delData });
-    closeMd('md-tenant');
-    toast('기관이 삭제되었습니다.');
-    await loadOverview();
-  } catch (e) {
-    alert(e.message || '삭제 실패');
-  }
+if (!_editAgency) return;
+if (!confirm('기관 [' + _editAgency + '] 을 구독 목록에서 삭제하시겠습니까?')) return;
+const delData = confirm('해당 기관의 데이터 폴더도 함께 삭제할까요? (취소 시 데이터는 서버에 보존됩니다)');
+try {
+await saApi('/api/super/tenant/delete', { agency: _editAgency, deleteData: delData });
+closeMd('md-tenant');
+toast('기관이 삭제되었습니다.');
+await loadOverview();
+} catch (e) {
+alert(e.message || '삭제 실패');
 }
-
+}
 async function downloadTenantZip(ag) {
-  if (!ag) return;
-  try {
-    const pin = getSaPin();
-    const headers = {};
-    if (pin) headers['X-HC-Super-Auth'] = pin;
-    const r = await fetch('/api/super/tenant/export?agency=' + encodeURIComponent(ag), { headers, cache: 'no-store' });
-    if (r.status === 401) {
-      document.getElementById('sa-auth-bg').classList.add('open');
-      alert('본사 관리자 인증이 필요합니다.');
-      return;
-    }
-    if (!r.ok) {
-      const errJ = await r.json().catch(() => ({}));
-      alert(errJ.error || ('백업 다운로드 실패 HTTP ' + r.status));
-      return;
-    }
-    const blob = await r.blob();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'L1_backup_' + ag + '.zip';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      try { URL.revokeObjectURL(url); } catch (_) {}
-      try { a.remove(); } catch (_) {}
-    }, 1000);
-    toast('기관 [' + ag + '] 개별 백업(ZIP) 다운로드 시작');
-  } catch (e) {
-    alert(e.message || '개별 백업 오류');
-  }
+if (!ag) return;
+try {
+const pin = getSaPin();
+const headers = {};
+if (pin) headers['X-HC-Super-Auth'] = pin;
+const r = await fetch('/api/super/tenant/export?agency=' + encodeURIComponent(ag), { headers, cache: 'no-store' });
+if (r.status === 401) {
+document.getElementById('sa-auth-bg').classList.add('open');
+alert('본사 관리자 인증이 필요합니다.');
+return;
 }
-
+if (!r.ok) {
+const errJ = await r.json().catch(() => ({}));
+alert(errJ.error || ('백업 다운로드 실패 HTTP ' + r.status));
+return;
+}
+const blob = await r.blob();
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = 'L1_backup_' + ag + '.zip';
+document.body.appendChild(a);
+a.click();
+setTimeout(() => {
+try { URL.revokeObjectURL(url); } catch (_) {}
+try { a.remove(); } catch (_) {}
+}, 1000);
+toast('기관 [' + ag + '] 개별 백업(ZIP) 다운로드 시작');
+} catch (e) {
+alert(e.message || '개별 백업 오류');
+}
+}
 function openWelcomeFor(ag) {
-  const t = (_overview.tenants || []).find(x => x.agency === ag);
-  if (!t) return;
-  const info = _overview.serverInfo || {};
-  const loginUrl = info.erpUrl || info.fixedPortalUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
-  const rawAppUrl = info.appUrl || 'https://happycare-kr.github.io/go/';
-  const appUrlWithAg = rawAppUrl + (rawAppUrl.indexOf('?') >= 0 ? '&ag=' : '?ag=') + encodeURIComponent(t.agency);
-  const msg =
-    '[L1 장기요양 통합관리 시스템 개통 안내]\n' +
-    '기관명: ' + t.agencyName + '\n' +
-    '기관기호(11자리): ' + t.agency + '\n' +
-    '이용 플랜: ' + (t.planName || t.billingType) + '\n' +
-    '만료일: ' + (t.expiresAt || '제한 없음 (무료)') + '\n\n' +
-    '■ 관리자 ERP 접속 주소\n' + loginUrl + '\n\n' +
-    '■ 종사자·수급자 모바일앱 주소 (기관 자동지정)\n' + appUrlWithAg + '\n\n' +
-    '■ 로그인 정보\n' +
-    '- 기관기호(11자리): ' + t.agency + '\n' +
-    '- 관리자 아이디: ' + (t.adminLoginId || '원장') + '\n' +
-    '- 비밀번호: (안내받은 비밀번호)\n\n' +
-    '■ 3분 초기 세팅 순서\n' +
-    '1) 위 ERP 주소로 접속해 기관기호·아이디·비밀번호로 로그인\n' +
-    '2) 첫 화면 안내 마법사에서 [기존 장기요양 프로그램 자료 가져오기] 또는 엑셀 일괄 업로드\n' +
-    '3) 상단 [모바일앱] QR코드 스캔으로 보호자·요양보호사 앱 즉시 개통';
-  document.getElementById('welcome-msg-box').value = msg;
-  document.getElementById('md-welcome').classList.add('open');
+const t = (_overview.tenants || []).find(x => x.agency === ag);
+if (!t) return;
+const info = _overview.serverInfo || {};
+const loginUrl = info.erpUrl || info.fixedPortalUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
+const rawAppUrl = info.appUrl || 'https://happycare-kr.github.io/go/';
+const appUrlWithAg = rawAppUrl + (rawAppUrl.indexOf('?') >= 0 ? '&ag=' : '?ag=') + encodeURIComponent(t.agency);
+const msg =
+'[L1 장기요양 통합관리 시스템 개통 안내]\n' +
+'기관명: ' + t.agencyName + '\n' +
+'기관기호(11자리): ' + t.agency + '\n' +
+'이용 플랜: ' + (t.planName || t.billingType) + '\n' +
+'만료일: ' + (t.expiresAt || '제한 없음 (무료)') + '\n\n' +
+'■ 관리자 ERP 접속 주소\n' + loginUrl + '\n\n' +
+'■ 종사자·수급자 모바일앱 주소 (기관 자동지정)\n' + appUrlWithAg + '\n\n' +
+'■ 로그인 정보\n' +
+'- 기관기호(11자리): ' + t.agency + '\n' +
+'- 관리자 아이디: ' + (t.adminLoginId || '원장') + '\n' +
+'- 비밀번호: (안내받은 비밀번호)\n\n' +
+'■ 3분 초기 세팅 순서\n' +
+'1) 위 ERP 주소로 접속해 기관기호·아이디·비밀번호로 로그인\n' +
+'2) 첫 화면 안내 마법사에서 [기존 장기요양 프로그램 자료 가져오기] 또는 엑셀 일괄 업로드\n' +
+'3) 상단 [모바일앱] QR코드 스캔으로 보호자·요양보호사 앱 즉시 개통';
+document.getElementById('welcome-msg-box').value = msg;
+document.getElementById('md-welcome').classList.add('open');
 }
-
 function copyWelcomeMsg() {
-  const txt = document.getElementById('welcome-msg-box').value || '';
-  navigator.clipboard?.writeText(txt).then(() => toast('카톡 개통 안내문구 복사 완료!')).catch(() => {
-    document.getElementById('welcome-msg-box').select();
-    document.execCommand('copy');
-    toast('안내문구 복사 완료!');
-  });
+const txt = document.getElementById('welcome-msg-box').value || '';
+navigator.clipboard?.writeText(txt).then(() => toast('카톡 개통 안내문구 복사 완료!')).catch(() => {
+document.getElementById('welcome-msg-box').select();
+document.execCommand('copy');
+toast('안내문구 복사 완료!');
+});
 }
-
 async function quickPlusMonth(ag, fee) {
-  try {
-    await saApi('/api/super/tenant/extend', {
-      agency: ag, months: 1, days: 0, paymentAmount: Number(fee || 0), method: '계좌이체', memo: '원클릭 1개월 연장'
-    });
-    toast(ag + ' 이용기간 +1개월 연장 완료');
-    await loadOverview();
-  } catch (e) {
-    alert(e.message || '연장 실패');
-  }
+try {
+await saApi('/api/super/tenant/extend', {
+agency: ag, months: 1, days: 0, paymentAmount: Number(fee || 0), method: '계좌이체', memo: '원클릭 1개월 연장'
+});
+toast(ag + ' 이용기간 +1개월 연장 완료');
+await loadOverview();
+} catch (e) {
+alert(e.message || '연장 실패');
 }
-
+}
 async function toggleLock(ag, locked) {
-  let reason = '';
-  if (locked) {
-    reason = prompt('잠금 사유를 입력해 주세요 (예: 이용료 미납):', '이용료 미납') || '관리자 정지';
-  }
-  try {
-    await saApi('/api/super/tenant/lock', { agency: ag, locked: !!locked, reason });
-    toast(ag + (locked ? ' 접속 잠금 처리됨' : ' 잠금 해제됨'));
-    await loadOverview();
-  } catch (e) {
-    alert(e.message || '잠금 처리 실패');
-  }
+let reason = '';
+if (locked) {
+reason = prompt('잠금 사유를 입력해 주세요 (예: 이용료 미납):', '이용료 미납') || '관리자 정지';
 }
-
+try {
+await saApi('/api/super/tenant/lock', { agency: ag, locked: !!locked, reason });
+toast(ag + (locked ? ' 접속 잠금 처리됨' : ' 잠금 해제됨'));
+await loadOverview();
+} catch (e) {
+alert(e.message || '잠금 처리 실패');
+}
+}
 function openExtendModal(ag) {
-  _extAgency = ag;
-  const t = (_overview.tenants || []).find(x => x.agency === ag);
-  if (!t) return;
-  document.getElementById('md-ext-title').textContent = '연장 / 입금이력 — ' + t.agencyName + ' (' + ag + ')';
-  document.getElementById('ext-months').value = '1';
-  document.getElementById('ext-days').value = '0';
-  document.getElementById('ext-amt').value = String(t.monthlyFee || 0);
-  document.getElementById('ext-memo').value = '';
-  const hist = t.paymentHistory || [];
-  document.getElementById('ext-hist-tbody').innerHTML = hist.length ? hist.map(r =>
-    '<tr><td>' + h((r.at || '').slice(0, 16).replace('T', ' ')) + '</td><td>' +
-    h((r.months ? r.months + '개월 ' : '') + (r.days ? r.days + '일' : '')) + '</td><td>' +
-    Number(r.amount || 0).toLocaleString() + '원</td><td>' + h(r.method || '-') + '</td><td><b>' +
-    h(r.newExpiresAt || '-') + '</b></td><td>' + h(r.memo || '') + '</td></tr>'
-  ).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748B;">입금·연장 이력이 없습니다.</td></tr>';
-  document.getElementById('md-extend').classList.add('open');
+_extAgency = ag;
+const t = (_overview.tenants || []).find(x => x.agency === ag);
+if (!t) return;
+document.getElementById('md-ext-title').textContent = '연장 / 입금이력 — ' + t.agencyName + ' (' + ag + ')';
+document.getElementById('ext-months').value = '1';
+document.getElementById('ext-days').value = '0';
+document.getElementById('ext-amt').value = String(t.monthlyFee || 0);
+document.getElementById('ext-memo').value = '';
+const hist = t.paymentHistory || [];
+document.getElementById('ext-hist-tbody').innerHTML = hist.length ? hist.map(r =>
+'<tr><td>' + h((r.at || '').slice(0, 16).replace('T', ' ')) + '</td><td>' +
+h((r.months ? r.months + '개월 ' : '') + (r.days ? r.days + '일' : '')) + '</td><td>' +
+Number(r.amount || 0).toLocaleString() + '원</td><td>' + h(r.method || '-') + '</td><td><b>' +
+h(r.newExpiresAt || '-') + '</b></td><td>' + h(r.memo || '') + '</td></tr>'
+).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748B;">입금·연장 이력이 없습니다.</td></tr>';
+document.getElementById('md-extend').classList.add('open');
 }
-
 async function quickExtend(m, d, forceType, forceAmt) {
-  const t = (_overview.tenants || []).find(x => x.agency === _extAgency) || {};
-  const amt = (forceAmt !== undefined) ? forceAmt : (Number(t.monthlyFee || 0) * Math.max(1, m));
-  try {
-    await saApi('/api/super/tenant/extend', {
-      agency: _extAgency,
-      months: m,
-      days: d,
-      paymentAmount: amt,
-      method: amt > 0 ? '계좌이체' : '무료부여',
-      billingType: forceType || '',
-      memo: '빠른 연장 (' + (m ? m + '개월' : d + '일') + ')',
-    });
-    toast('기간 연장 및 이력 기록 완료');
-    await loadOverview();
-    openExtendModal(_extAgency);
-  } catch (e) {
-    alert(e.message || '연장 실패');
-  }
+const t = (_overview.tenants || []).find(x => x.agency === _extAgency) || {};
+const amt = (forceAmt !== undefined) ? forceAmt : (Number(t.monthlyFee || 0) * Math.max(1, m));
+try {
+await saApi('/api/super/tenant/extend', {
+agency: _extAgency,
+months: m,
+days: d,
+paymentAmount: amt,
+method: amt > 0 ? '계좌이체' : '무료부여',
+billingType: forceType || '',
+memo: '빠른 연장 (' + (m ? m + '개월' : d + '일') + ')',
+});
+toast('기간 연장 및 이력 기록 완료');
+await loadOverview();
+openExtendModal(_extAgency);
+} catch (e) {
+alert(e.message || '연장 실패');
 }
-
+}
 async function submitExtendForm() {
-  try {
-    await saApi('/api/super/tenant/extend', {
-      agency: _extAgency,
-      months: Number(document.getElementById('ext-months').value || 0),
-      days: Number(document.getElementById('ext-days').value || 0),
-      paymentAmount: Number(document.getElementById('ext-amt').value || 0),
-      method: document.getElementById('ext-method').value,
-      memo: (document.getElementById('ext-memo').value || '').trim(),
-    });
-    toast('연장 및 입금 기록이 반영되었습니다.');
-    await loadOverview();
-    openExtendModal(_extAgency);
-  } catch (e) {
-    alert(e.message || '연장 실패');
-  }
+try {
+await saApi('/api/super/tenant/extend', {
+agency: _extAgency,
+months: Number(document.getElementById('ext-months').value || 0),
+days: Number(document.getElementById('ext-days').value || 0),
+paymentAmount: Number(document.getElementById('ext-amt').value || 0),
+method: document.getElementById('ext-method').value,
+memo: (document.getElementById('ext-memo').value || '').trim(),
+});
+toast('연장 및 입금 기록이 반영되었습니다.');
+await loadOverview();
+openExtendModal(_extAgency);
+} catch (e) {
+alert(e.message || '연장 실패');
 }
-
+}
 async function loadReleasePanel() {
-  try {
-    const r = await fetch('/api/app/version', { cache: 'no-store' });
-    const j = await r.json();
-    if (!j || !j.ok || !j.release) return;
-    const rel = j.release;
-    const vEl = document.getElementById('sa-rel-ver');
-    const nEl = document.getElementById('sa-rel-notes');
-    const fEl = document.getElementById('sa-rel-force');
-    const hEl = document.getElementById('sa-rel-hash');
-    if (vEl && !vEl.value) vEl.value = rel.version || '';
-    if (nEl && !nEl.value) nEl.value = rel.notes || '';
-    if (fEl) fEl.checked = Boolean(rel.forceReload);
-    if (hEl) hEl.textContent = '빌드 해시: ' + (rel.buildHash || '-') + (rel.updatedAt ? ' (' + rel.updatedAt + ')' : '');
-  } catch (_) {}
+try {
+const r = await fetch('/api/app/version', { cache: 'no-store' });
+const j = await r.json();
+if (!j || !j.ok || !j.release) return;
+const rel = j.release;
+const vEl = document.getElementById('sa-rel-ver');
+const nEl = document.getElementById('sa-rel-notes');
+const fEl = document.getElementById('sa-rel-force');
+const hEl = document.getElementById('sa-rel-hash');
+if (vEl && !vEl.value) vEl.value = rel.version || '';
+if (nEl && !nEl.value) nEl.value = rel.notes || '';
+if (fEl) fEl.checked = Boolean(rel.forceReload);
+if (hEl) hEl.textContent = '빌드 해시: ' + (rel.buildHash || '-') + (rel.updatedAt ? ' (' + rel.updatedAt + ')' : '');
+} catch (_) {}
 }
-
 async function publishRelease() {
-  try {
-    const version = (document.getElementById('sa-rel-ver').value || '').trim();
-    const notes = (document.getElementById('sa-rel-notes').value || '').trim();
-    const forceReload = Boolean(document.getElementById('sa-rel-force').checked);
-    const res = await saApi('/api/super/release', { version, notes, forceReload });
-    toast('새 버전(' + (res.release && res.release.version || version) + ')이 배포되었습니다.');
-    loadReleasePanel();
-  } catch (e) {
-    alert(e.message || '배포 실패');
-  }
+try {
+const version = (document.getElementById('sa-rel-ver').value || '').trim();
+const notes = (document.getElementById('sa-rel-notes').value || '').trim();
+const forceReload = Boolean(document.getElementById('sa-rel-force').checked);
+const res = await saApi('/api/super/release', { version, notes, forceReload });
+toast('새 버전(' + (res.release && res.release.version || version) + ')이 배포되었습니다.');
+loadReleasePanel();
+} catch (e) {
+alert(e.message || '배포 실패');
 }
-
+}
 let _devModalAgency = '';
 function openDevicesModal(ag) {
-  _devModalAgency = ag;
-  const t = (_overview.tenants || []).find(x => x.agency === ag);
-  if (!t) return;
-  let bg = document.getElementById('md-devices');
-  if (!bg) {
-    bg = document.createElement('div');
-    bg.id = 'md-devices';
-    bg.className = 'md-bg';
-    bg.innerHTML = '<div class="md" style="max-width:560px;"><div class="md-hd"><h3 id="dev-md-title">등록 PC 관리</h3><button type="button" class="btn xs" onclick="closeMd(\'md-devices\')">닫기</button></div><div class="md-bd" id="dev-md-body"></div><div class="md-ft"><button type="button" class="btn danger" onclick="removeTenantDevice(\'ALL\')">전체 PC 초기화</button><button type="button" class="btn" onclick="closeMd(\'md-devices\')">닫기</button></div></div>';
-    document.body.appendChild(bg);
-  }
-  document.getElementById('dev-md-title').textContent = t.agencyName + ' · 등록 PC (' + (t.usedPcs || 0) + '/' + (t.maxPcs || 2) + '대)';
-  const devs = Array.isArray(t.registeredDevices) ? t.registeredDevices : [];
-  document.getElementById('dev-md-body').innerHTML = devs.length
-    ? devs.map(d => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #E2E8F0;font-size:12.5px;"><div><b>' + h(d.hostName || 'PC') + '</b> <code style="font-size:11px;color:#475569;">' + h(d.machineId || '') + '</code><div style="font-size:11px;color:#64748B;">최초: ' + h((d.firstSeen || '').slice(0, 16)) + ' · 최근: ' + h((d.lastSeen || '').slice(0, 16)) + '</div></div><button type="button" class="btn xs danger" onclick="removeTenantDevice(\'' + h(d.machineId || '') + '\')">해제</button></div>').join('')
-    : '<div style="text-align:center;color:#64748B;padding:18px;">아직 인증·등록된 PC가 없습니다.</div>';
-  bg.classList.add('open');
+_devModalAgency = ag;
+const t = (_overview.tenants || []).find(x => x.agency === ag);
+if (!t) return;
+let bg = document.getElementById('md-devices');
+if (!bg) {
+bg = document.createElement('div');
+bg.id = 'md-devices';
+bg.className = 'md-bg';
+bg.innerHTML = '<div class="md" style="max-width:560px;"><div class="md-hd"><h3 id="dev-md-title">등록 PC 관리</h3><button type="button" class="btn xs" onclick="closeMd(\'md-devices\')">닫기</button></div><div class="md-bd" id="dev-md-body"></div><div class="md-ft"><button type="button" class="btn danger" onclick="removeTenantDevice(\'ALL\')">전체 PC 초기화</button><button type="button" class="btn" onclick="closeMd(\'md-devices\')">닫기</button></div></div>';
+document.body.appendChild(bg);
 }
-
+document.getElementById('dev-md-title').textContent = t.agencyName + ' · 등록 PC (' + (t.usedPcs || 0) + '/' + (t.maxPcs || 2) + '대)';
+const devs = Array.isArray(t.registeredDevices) ? t.registeredDevices : [];
+document.getElementById('dev-md-body').innerHTML = devs.length
+? devs.map(d => '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #E2E8F0;font-size:12.5px;"><div><b>' + h(d.hostName || 'PC') + '</b> <code style="font-size:11px;color:#475569;">' + h(d.machineId || '') + '</code><div style="font-size:11px;color:#64748B;">최초: ' + h((d.firstSeen || '').slice(0, 16)) + ' · 최근: ' + h((d.lastSeen || '').slice(0, 16)) + '</div></div><button type="button" class="btn xs danger" onclick="removeTenantDevice(\'' + h(d.machineId || '') + '\')">해제</button></div>').join('')
+: '<div style="text-align:center;color:#64748B;padding:18px;">아직 인증·등록된 PC가 없습니다.</div>';
+bg.classList.add('open');
+}
 async function removeTenantDevice(machineId) {
-  if (!_devModalAgency) return;
-  if (machineId === 'ALL' && !confirm('등록된 모든 PC를 초기화하시겠습니까?')) return;
-  try {
-    await saApi('/api/super/tenant/device/remove', { agency: _devModalAgency, machineId });
-    toast(machineId === 'ALL' ? '전체 PC가 초기화되었습니다.' : '선택한 PC를 해제했습니다.');
-    await loadOverview();
-    openDevicesModal(_devModalAgency);
-  } catch (e) {
-    alert(e.message || 'PC 해제 실패');
-  }
+if (!_devModalAgency) return;
+if (machineId === 'ALL' && !confirm('등록된 모든 PC를 초기화하시겠습니까?')) return;
+try {
+await saApi('/api/super/tenant/device/remove', { agency: _devModalAgency, machineId });
+toast(machineId === 'ALL' ? '전체 PC가 초기화되었습니다.' : '선택한 PC를 해제했습니다.');
+await loadOverview();
+openDevicesModal(_devModalAgency);
+} catch (e) {
+alert(e.message || 'PC 해제 실패');
 }
-
+}
 function copyLicenseKey(k) {
-  if (!k) return;
-  navigator.clipboard?.writeText(k).then(() => toast('라이선스 키 복사: ' + k)).catch(() => prompt('라이선스 키를 복사하세요:', k));
+if (!k) return;
+navigator.clipboard?.writeText(k).then(() => toast('라이선스 키 복사: ' + k)).catch(() => prompt('라이선스 키를 복사하세요:', k));
 }
-
 loadOverview();
 </script>
 </body>
