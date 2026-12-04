@@ -1,5 +1,5 @@
-// L1 장기요양 통합앱 PWA Service Worker (v72 정적 앱셸 Stale-While-Revalidate + trycloudflare 만료 복구 + Web Push)
-const SHELL_CACHE = 'l1-shell-v72';
+// L1 장기요양 통합앱 PWA Service Worker (v74 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push)
+const SHELL_CACHE = 'l1-shell-v74';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -43,16 +43,21 @@ self.addEventListener('fetch', (e) => {
     const isShellAsset = (
       p === '/' ||
       p === '/care_app.html' ||
+      p === '/mobile_app.html' ||
+      p === '/erp.html' ||
+      p === '/payroll_workstation.html' ||
+      p === '/doc_view.html' ||
       p === '/l1_narrative_engine.js' ||
       p === '/l1_doc_scanner.js' ||
       p === '/manifest.json' ||
       p === '/happycare_app.ico' ||
-      p.startsWith('/assets/')
+      p.startsWith('/assets/') ||
+      p.startsWith('/vendor/')
     );
     if (isShellAsset) {
       e.respondWith((async () => {
         const cache = await caches.open(SHELL_CACHE);
-        const cached = await cache.match(e.request);
+        const cached = (await cache.match(e.request)) || (await cache.match(p));
         const netPromise = fetch(e.request, { cache: 'no-cache' }).then((resp) => {
           if (resp && resp.ok) {
             try { cache.put(e.request, resp.clone()); } catch (_) {}
@@ -64,7 +69,14 @@ self.addEventListener('fetch', (e) => {
           return cached;
         }
         const netResp = await netPromise;
-        return netResp || Response.error();
+        if (netResp) return netResp;
+        if (e.request.mode === 'navigate') {
+          return new Response(
+            '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오프라인 상태</title></head><body style="font-family:sans-serif;text-align:center;padding:44px 18px;color:#1E3A8A;"><h3>네트워크 연결이 원활하지 않습니다</h3><p>인터넷 연결을 확인한 뒤 새로고침 해주세요.</p><button onclick="location.reload()" style="padding:10px 18px;border:none;border-radius:8px;background:#1E3A8A;color:#fff;font-weight:700;">다시 시도</button></body></html>',
+            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+          );
+        }
+        return Response.error();
       })());
       return;
     }
