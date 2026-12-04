@@ -10,416 +10,316 @@
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 <title>L1 SaaS 본사 구독 · 기관 관리</title>
-<style>* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; background: #F4F6FA; color: #0F172A; font-family: 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; font-variant-emoji: text; overflow-x: hidden; }
-.sa-top {
-background: #1E3A8A; color: #FFF; padding: 10px 16px;
-display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-box-shadow: 0 2px 8px rgba(15, 23, 42, .18);
-}
-.sa-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.sa-title { font-size: 16px; font-weight: 900; letter-spacing: -0.3px; }
-.sa-badge { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; }
-.sa-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.btn {
-border: 1px solid #CBD5E1; background: #FFF; color: #0F172A; border-radius: 6px;
-padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none;
-display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-}
-.btn:hover { background: #F8FAFC; }
-.btn.pri { background: #2563EB; border-color: #2563EB; color: #FFF; }
-.btn.pri:hover { background: #1D4ED8; }
-.btn.blue { background: #1D4ED8; border-color: #1D4ED8; color: #FFF; }
-.btn.warn { background: #D97706; border-color: #D97706; color: #FFF; }
-.btn.danger { background: #DC2626; border-color: #DC2626; color: #FFF; }
-.btn.xs { padding: 3px 7px; font-size: 11px; border-radius: 4px; }
-.sa-wrap { max-width: 1420px; margin: 14px auto; padding: 0 14px 28px; display: flex; flex-direction: column; gap: 12px; }
-.kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.kpi-card {
-background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 12px 14px;
-box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-}
-.kpi-lbl { font-size: 12px; color: #475569; font-weight: 700; margin-bottom: 4px; }
-.kpi-val { font-size: 22px; font-weight: 900; color: #0F172A; }
-.kpi-sub { font-size: 11.5px; color: #64748B; margin-top: 3px; font-weight: 700; }
-.card {
-background: #FFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px;
-box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-}
-.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.pill-row { display: flex; gap: 5px; flex-wrap: wrap; }
-.fpill {
-border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; border-radius: 999px;
-padding: 5px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
-}
-.fpill.active { background: #2563EB; border-color: #2563EB; color: #FFF; }
-.search-inp { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; width: 250px; max-width: 100%; }
-.tbl-wrap { width: 100%; overflow-x: auto; }
-table.sa-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
-table.sa-tbl th {
-background: #F8FAFC; color: #334155; font-weight: 900; text-align: left;
-padding: 8px 7px; border-top: 1px solid #CBD5E1; border-bottom: 2px solid #CBD5E1; white-space: nowrap;
-}
-table.sa-tbl td { padding: 8px 7px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; word-break: keep-all; overflow-wrap: break-word; }
-table.sa-tbl tr:hover td { background: #F8FAFC; }
-.tag { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; white-space: nowrap; }
-.t-free-unlim { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
-.t-free-tier { background: #F0F9FF; color: #0369A1; border: 1px solid #BAE6FD; }
-.t-trial { background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; }
-.t-paid { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-.st-active { background: #DCFCE7; color: #166534; }
-.st-expiring { background: #FEF3C7; color: #B45309; }
-.st-grace { background: #FFEDD5; color: #C2410C; }
-.st-readonly { background: #FEE2E2; color: #B91C1C; }
-.st-locked { background: #7F1D1D; color: #FFF; }
-.feat-badge { display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 800; margin: 1px; background: #EFF6FF; color: #1E40AF; border: 1px solid #BFDBFE; }
-.feat-off { background: #F4F6FA; color: #94A3B8; border-color: #E2E8F0; text-decoration: line-through; }
-.act-cell { display: flex; gap: 4px; flex-wrap: wrap; max-width: 245px; }
-.srv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; font-size: 12.5px; line-height: 1.65; }
-@media (max-width: 900px) { .srv-grid { grid-template-columns: 1fr; } }
-.srv-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 11px 13px; word-break: keep-all; overflow-wrap: break-word; }
-.md-bg {
-position: fixed; inset: 0; background: rgba(15, 23, 42, .62); z-index: 9000;
-display: none; align-items: center; justify-content: center; padding: 14px;
-}
-.md-bg.open { display: flex; }
-.md-box {
-background: #FFF; border-radius: 12px; width: 100%; max-width: 680px; max-height: 90vh;
-display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 40px rgba(15,23,42,.35);
-}
-.md-head {
-background: #1E3A8A; color: #FFF; padding: 11px 15px; display: flex;
-align-items: center; justify-content: space-between; font-weight: 900; font-size: 14px;
-}
-.md-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
-.md-foot { padding: 10px 16px; border-top: 1px solid #E2E8F0; background: #F8FAFC; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.fgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 640px) { .fgrid { grid-template-columns: 1fr; } }
-.fld { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
-.fld.full { grid-column: 1 / -1; }
-.fld label { font-weight: 800; color: #334155; }
-.inp, select.inp, textarea.inp { border: 1px solid #CBD5E1; border-radius: 6px; padding: 6px 9px; font-size: 12.5px; width: 100%; font-family: inherit; }
-.preset-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; padding: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; }
-.chk-row { display: flex; gap: 12px; flex-wrap: wrap; padding: 8px 10px; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 6px; }
-.chk-row label { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; cursor: pointer; font-size: 12px; }
-#sa-toast {
-position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0F172A; color: #FFF;
-padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 800; z-index: 9999; display: none;
-}</style>
+<style>*{box-sizing: border-box}html,body{margin: 0;padding: 0;background: #F4F6FA;color: #0F172A;font-family: 'Pretendard Variable','Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-variant-emoji: text;overflow-x: hidden}.sa-top{background: #1E3A8A;color: #FFF;padding: 10px 16px;display: flex;align-items: center;justify-content: space-between;gap: 10px;flex-wrap: wrap;box-shadow: 0 2px 8px rgba(15,23,42,.18)}.sa-title-wrap{display: flex;align-items: center;gap: 10px;flex-wrap: wrap}.sa-title{font-size: 16px;font-weight: 900;letter-spacing: -0.3px}.sa-badge{background: rgba(255,255,255,.16);border: 1px solid rgba(255,255,255,.32);border-radius: 999px;padding: 3px 10px;font-size: 11.5px;font-weight: 800}.sa-actions{display: flex;align-items: center;gap: 6px;flex-wrap: wrap}.btn{border: 1px solid #CBD5E1;background: #FFF;color: #0F172A;border-radius: 6px;padding: 6px 11px;font-size: 12px;font-weight: 800;cursor: pointer;text-decoration: none;display: inline-flex;align-items: center;gap: 4px;white-space: nowrap}.btn:hover{background: #F8FAFC}.btn.pri{background: #2563EB;border-color: #2563EB;color: #FFF}.btn.pri:hover{background: #1D4ED8}.btn.blue{background: #1D4ED8;border-color: #1D4ED8;color: #FFF}.btn.warn{background: #D97706;border-color: #D97706;color: #FFF}.btn.danger{background: #DC2626;border-color: #DC2626;color: #FFF}.btn.xs{padding: 3px 7px;font-size: 11px;border-radius: 4px}.sa-wrap{max-width: 1420px;margin: 14px auto;padding: 0 14px 28px;display: flex;flex-direction: column;gap: 12px}.kpi-grid{display: grid;grid-template-columns: repeat(5,minmax(0,1fr));gap: 10px}@media (max-width: 1100px){.kpi-grid{grid-template-columns: repeat(3,minmax(0,1fr))}}@media (max-width: 700px){.kpi-grid{grid-template-columns: repeat(2,minmax(0,1fr))}}.kpi-card{background: #FFF;border: 1px solid #CBD5E1;border-radius: 10px;padding: 12px 14px;box-shadow: 0 1px 3px rgba(15,23,42,.05)}.kpi-lbl{font-size: 12px;color: #475569;font-weight: 700;margin-bottom: 4px}.kpi-val{font-size: 22px;font-weight: 900;color: #0F172A}.kpi-sub{font-size: 11.5px;color: #64748B;margin-top: 3px;font-weight: 700}.card{background: #FFF;border: 1px solid #CBD5E1;border-radius: 10px;padding: 14px;box-shadow: 0 1px 3px rgba(15,23,42,.05)}.filter-bar{display: flex;align-items: center;justify-content: space-between;gap: 8px;flex-wrap: wrap;margin-bottom: 10px}.pill-row{display: flex;gap: 5px;flex-wrap: wrap}.fpill{border: 1px solid #CBD5E1;background: #F8FAFC;color: #334155;border-radius: 999px;padding: 5px 11px;font-size: 12px;font-weight: 800;cursor: pointer;white-space: nowrap}.fpill.active{background: #2563EB;border-color: #2563EB;color: #FFF}.search-inp{border: 1px solid #CBD5E1;border-radius: 6px;padding: 6px 10px;font-size: 12.5px;width: 250px;max-width: 100%}.tbl-wrap{width: 100%;overflow-x: auto}table.sa-tbl{width: 100%;border-collapse: collapse;font-size: 12px}table.sa-tbl th{background: #F8FAFC;color: #334155;font-weight: 900;text-align: left;padding: 8px 7px;border-top: 1px solid #CBD5E1;border-bottom: 2px solid #CBD5E1;white-space: nowrap}table.sa-tbl td{padding: 8px 7px;border-bottom: 1px solid #E2E8F0;vertical-align: middle;word-break: keep-all;overflow-wrap: break-word}table.sa-tbl tr:hover td{background: #F8FAFC}.tag{display: inline-block;padding: 2px 7px;border-radius: 999px;font-size: 11px;font-weight: 900;white-space: nowrap}.t-free-unlim{background: #ECFDF5;color: #065F46;border: 1px solid #A7F3D0}.t-free-tier{background: #F0F9FF;color: #0369A1;border: 1px solid #BAE6FD}.t-trial{background: #EFF6FF;color: #1D4ED8;border: 1px solid #BFDBFE}.t-paid{background: #FEF3C7;color: #92400E;border: 1px solid #FDE68A}.st-active{background: #DCFCE7;color: #166534}.st-expiring{background: #FEF3C7;color: #B45309}.st-grace{background: #FFEDD5;color: #C2410C}.st-readonly{background: #FEE2E2;color: #B91C1C}.st-locked{background: #7F1D1D;color: #FFF}.feat-badge{display: inline-block;padding: 1px 5px;border-radius: 4px;font-size: 10.5px;font-weight: 800;margin: 1px;background: #EFF6FF;color: #1E40AF;border: 1px solid #BFDBFE}.feat-off{background: #F4F6FA;color: #94A3B8;border-color: #E2E8F0;text-decoration: line-through}.act-cell{display: flex;gap: 4px;flex-wrap: wrap;max-width: 245px}.srv-grid{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 12px;font-size: 12.5px;line-height: 1.65}@media (max-width: 900px){.srv-grid{grid-template-columns: 1fr}}.srv-box{background: #F8FAFC;border: 1px solid #E2E8F0;border-radius: 8px;padding: 11px 13px;word-break: keep-all;overflow-wrap: break-word}.md-bg{position: fixed;inset: 0;background: rgba(15,23,42,.62);z-index: 9000;display: none;align-items: center;justify-content: center;padding: 14px}.md-bg.open{display: flex}.md-box{background: #FFF;border-radius: 12px;width: 100%;max-width: 680px;max-height: 90vh;display: flex;flex-direction: column;overflow: hidden;box-shadow: 0 18px 40px rgba(15,23,42,.35)}.md-head{background: #1E3A8A;color: #FFF;padding: 11px 15px;display: flex;align-items: center;justify-content: space-between;font-weight: 900;font-size: 14px}.md-body{padding: 14px 16px;overflow-y: auto;flex: 1}.md-foot{padding: 10px 16px;border-top: 1px solid #E2E8F0;background: #F8FAFC;display: flex;justify-content: space-between;align-items: center;gap: 8px;flex-wrap: wrap}.fgrid{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: 10px}@media (max-width: 640px){.fgrid{grid-template-columns: 1fr}}.fld{display: flex;flex-direction: column;gap: 4px;font-size: 12px}.fld.full{grid-column: 1 / -1}.fld label{font-weight: 800;color: #334155}.inp,select.inp,textarea.inp{border: 1px solid #CBD5E1;border-radius: 6px;padding: 6px 9px;font-size: 12.5px;width: 100%;font-family: inherit}.preset-row{display: flex;gap: 5px;flex-wrap: wrap;margin-bottom: 10px;padding: 8px;background: #F8FAFC;border: 1px solid #E2E8F0;border-radius: 8px}.chk-row{display: flex;gap: 12px;flex-wrap: wrap;padding: 8px 10px;background: #F8FAFC;border: 1px solid #CBD5E1;border-radius: 6px}.chk-row label{display: inline-flex;align-items: center;gap: 5px;font-weight: 800;cursor: pointer;font-size: 12px}#sa-toast{position: fixed;bottom: 20px;left: 50%;transform: translateX(-50%);background: #0F172A;color: #FFF;padding: 9px 16px;border-radius: 8px;font-size: 12.5px;font-weight: 800;z-index: 9999;display: none}</style>
 </head>
 <body>
 
 <header class="sa-top">
-  <div class="sa-title-wrap">
-    <svg width="26" height="26" viewBox="0 0 64 64" fill="none" data-brand-logo="L1" style="flex:0 0 26px;border-radius:7px;border:1px solid rgba(255,255,255,0.28);"><rect x="2" y="2" width="60" height="60" rx="15" fill="#2563EB"/><path d="M 23.8 17.5 A 6.4 6.4 0 0 0 17.4 23.9 V 40.1 A 6.4 6.4 0 0 0 23.8 46.5 H 31.0 A 6.4 6.4 0 0 0 37.4 40.1 H 25.1 A 1.3 1.3 0 0 1 23.8 38.8 V 17.5 Z" fill="#FFFFFF"/><path d="M 46.6 17.5 H 40.2 C 39.0 19.6 36.7 21.1 34.0 21.9 V 27.5 C 36.6 27.1 38.8 26.0 40.2 24.4 V 39.8 C 40.2 42.9 38.6 45.3 36.2 46.5 H 40.2 A 6.4 6.4 0 0 0 46.6 40.1 V 17.5 Z" fill="#FFFFFF"/></svg><div class="sa-title">L1 SaaS 본사 구독 · 기관 관리</div>
-    <span class="sa-badge" id="sa-url-pill">서버 URL 확인 중...</span>
-    <button type="button" class="btn xs" onclick="copyMainLoginUrl()">주소 복사</button>
-  </div>
-  <div class="sa-actions">
-    <button type="button" class="btn pri" id="btn-sa-new" onclick="openTenantModal('')">+ 신규 기관 개설</button>
-    <a class="btn" href="/signup.html" target="_blank">신규 가입신청서</a>
-    <button type="button" class="btn" onclick="copySignupUrl()">신청서 주소 복사</button>
-    <button type="button" class="btn" onclick="loadOverview()">새로고침</button>
-    <a class="btn" href="/admin_dashboard.html">상담관제</a>
-    <a class="btn blue" href="/erp.html">ERP 바로가기</a>
-  </div>
+<div class="sa-title-wrap">
+<svg width="26" height="26" viewBox="0 0 64 64" fill="none" data-brand-logo="L1" style="flex:0 0 26px;border-radius:7px;border:1px solid rgba(255,255,255,0.28);"><rect x="2" y="2" width="60" height="60" rx="15" fill="#2563EB"/><path d="M 23.8 17.5 A 6.4 6.4 0 0 0 17.4 23.9 V 40.1 A 6.4 6.4 0 0 0 23.8 46.5 H 31.0 A 6.4 6.4 0 0 0 37.4 40.1 H 25.1 A 1.3 1.3 0 0 1 23.8 38.8 V 17.5 Z" fill="#FFFFFF"/><path d="M 46.6 17.5 H 40.2 C 39.0 19.6 36.7 21.1 34.0 21.9 V 27.5 C 36.6 27.1 38.8 26.0 40.2 24.4 V 39.8 C 40.2 42.9 38.6 45.3 36.2 46.5 H 40.2 A 6.4 6.4 0 0 0 46.6 40.1 V 17.5 Z" fill="#FFFFFF"/></svg><div class="sa-title">L1 SaaS 본사 구독 · 기관 관리</div>
+<span class="sa-badge" id="sa-url-pill">서버 URL 확인 중...</span>
+<button type="button" class="btn xs" onclick="copyMainLoginUrl()">주소 복사</button>
+</div>
+<div class="sa-actions">
+<button type="button" class="btn pri" id="btn-sa-new" onclick="openTenantModal('')">+ 신규 기관 개설</button>
+<a class="btn" href="/signup.html" target="_blank">신규 가입신청서</a>
+<button type="button" class="btn" onclick="copySignupUrl()">신청서 주소 복사</button>
+<button type="button" class="btn" onclick="loadOverview()">새로고침</button>
+<a class="btn" href="/admin_dashboard.html">상담관제</a>
+<a class="btn blue" href="/erp.html">ERP 바로가기</a>
+</div>
 </header>
 
 <div class="md-bg" id="sa-auth-bg" style="z-index:9500;">
-  <div class="md-box" style="max-width:380px;">
-    <div class="md-head"><span>본사 슈퍼관리자 인증</span></div>
-    <div class="md-body">
-      <div class="fld">
-        <label for="sa-pin-inp">본사 관리자 보안 비밀번호(PIN)</label>
-        <input class="inp" id="sa-pin-inp" type="password" placeholder="관리자 PIN 입력" onkeydown="if(event.key==='Enter')submitSaAuth()">
-      </div>
-      <div style="font-size:11.5px;color:#64748B;margin-top:8px;">외부 접속 또는 관리자 인증이 필요한 경우 PIN을 입력해 주세요.</div>
-    </div>
-    <div class="md-foot" style="justify-content:flex-end;">
-      <button type="button" class="btn pri" onclick="submitSaAuth()">인증 후 입장</button>
-    </div>
-  </div>
+<div class="md-box" style="max-width:380px;">
+<div class="md-head"><span>본사 슈퍼관리자 인증</span></div>
+<div class="md-body">
+<div class="fld">
+<label for="sa-pin-inp">본사 관리자 보안 비밀번호(PIN)</label>
+<input class="inp" id="sa-pin-inp" type="password" placeholder="관리자 PIN 입력" onkeydown="if(event.key==='Enter')submitSaAuth()">
+</div>
+<div style="font-size:11.5px;color:#64748B;margin-top:8px;">외부 접속 또는 관리자 인증이 필요한 경우 PIN을 입력해 주세요.</div>
+</div>
+<div class="md-foot" style="justify-content:flex-end;">
+<button type="button" class="btn pri" onclick="submitSaAuth()">인증 후 입장</button>
+</div>
+</div>
 </div>
 
 <div class="sa-wrap">
-  <section class="kpi-grid" id="sa-kpis">
-    <div class="kpi-card"><div class="kpi-lbl">전체 등록 기관</div><div class="kpi-val" id="kpi-total">0</div><div class="kpi-sub">직영 + 고객사 합계</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">유료 구독 · 월 예상 이용료</div><div class="kpi-val" id="kpi-paid">0곳</div><div class="kpi-sub" id="kpi-rev">월 0원</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">무료 · 직영 기관</div><div class="kpi-val" id="kpi-free">0</div><div class="kpi-sub" id="kpi-free-sub">영구무료 / 소규모무료</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">무료체험 중</div><div class="kpi-val" id="kpi-trial">0</div><div class="kpi-sub">도입 검토 센터</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">만료임박 · 미납 · 잠금</div><div class="kpi-val" id="kpi-warn">0</div><div class="kpi-sub">D-7 · 유예 · 제한</div></div>
-  </section>
+<section class="kpi-grid" id="sa-kpis">
+<div class="kpi-card"><div class="kpi-lbl">전체 등록 기관</div><div class="kpi-val" id="kpi-total">0</div><div class="kpi-sub">직영 + 고객사 합계</div></div>
+<div class="kpi-card"><div class="kpi-lbl">유료 구독 · 월 예상 이용료</div><div class="kpi-val" id="kpi-paid">0곳</div><div class="kpi-sub" id="kpi-rev">월 0원</div></div>
+<div class="kpi-card"><div class="kpi-lbl">무료 · 직영 기관</div><div class="kpi-val" id="kpi-free">0</div><div class="kpi-sub" id="kpi-free-sub">영구무료 / 소규모무료</div></div>
+<div class="kpi-card"><div class="kpi-lbl">무료체험 중</div><div class="kpi-val" id="kpi-trial">0</div><div class="kpi-sub">도입 검토 센터</div></div>
+<div class="kpi-card"><div class="kpi-lbl">만료임박 · 미납 · 잠금</div><div class="kpi-val" id="kpi-warn">0</div><div class="kpi-sub">D-7 · 유예 · 제한</div></div>
+</section>
 
-  <section class="card" id="sa-pending-card" style="display:none;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <div style="display:flex;align-items:center;gap:8px;">
-        <span style="font-weight:900;font-size:14px;color:#1B365D;">신규 도입 · 무료체험 신청 대기함</span>
-        <span class="tag t-trial" id="sa-pending-badge">대기 0건</span>
-      </div>
-      <span style="font-size:12px;color:#475569;">1클릭 승인 시 30일 무료체험 계정이 자동 개통되며 신청서 비밀번호가 즉시 적용됩니다.</span>
-    </div>
-    <div class="tbl-wrap">
-      <table class="sa-tbl">
-        <thead>
-          <tr>
-            <th>신청일시</th>
-            <th>기관기호</th>
-            <th>기관명 · 급여유형</th>
-            <th>담당자 · 연락처</th>
-            <th>희망 아이디</th>
-            <th>기존시스템 · 메모</th>
-            <th>승인 관리</th>
-          </tr>
-        </thead>
-        <tbody id="sa-pending-tbody"></tbody>
-      </table>
-    </div>
-  </section>
+<section class="card" id="sa-pending-card" style="display:none;">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+<div style="display:flex;align-items:center;gap:8px;">
+<span style="font-weight:900;font-size:14px;color:#1B365D;">신규 도입 · 무료체험 신청 대기함</span>
+<span class="tag t-trial" id="sa-pending-badge">대기 0건</span>
+</div>
+<span style="font-size:12px;color:#475569;">1클릭 승인 시 30일 무료체험 계정이 자동 개통되며 신청서 비밀번호가 즉시 적용됩니다.</span>
+</div>
+<div class="tbl-wrap">
+<table class="sa-tbl">
+<thead>
+<tr>
+<th>신청일시</th>
+<th>기관기호</th>
+<th>기관명 · 급여유형</th>
+<th>담당자 · 연락처</th>
+<th>희망 아이디</th>
+<th>기존시스템 · 메모</th>
+<th>승인 관리</th>
+</tr>
+</thead>
+<tbody id="sa-pending-tbody"></tbody>
+</table>
+</div>
+</section>
 
-  <section class="card">
-    <div class="filter-bar">
-      <div class="pill-row" id="sa-filter-pills">
-        <button type="button" class="fpill active" data-filter="ALL" onclick="setFilter('ALL')">전체</button>
-        <button type="button" class="fpill" data-filter="FREE_UNLIMITED" onclick="setFilter('FREE_UNLIMITED')">영구무료</button>
-        <button type="button" class="fpill" data-filter="FREE_TIER" onclick="setFilter('FREE_TIER')">무료플랜</button>
-        <button type="button" class="fpill" data-filter="TRIAL" onclick="setFilter('TRIAL')">무료체험</button>
-        <button type="button" class="fpill" data-filter="PAID" onclick="setFilter('PAID')">유료구독</button>
-        <button type="button" class="fpill" data-filter="WARN" onclick="setFilter('WARN')">만료임박·잠금</button>
-      </div>
-      <input class="search-inp" id="sa-search" placeholder="기관기호 · 기관명 · 연락처 검색" oninput="renderTenantTable()">
-    </div>
-
-    <div class="tbl-wrap">
-      <table class="sa-tbl">
-        <thead>
-          <tr>
-            <th>기관기호</th>
-            <th>기관명 · 연락처</th>
-            <th>과금구분 / 플랜</th>
-            <th>월 이용료</th>
-            <th>만료일 (D-day)</th>
-            <th>수급자 (현재/상한)</th>
-            <th>활성기능</th>
-            <th>상태</th>
-            <th>관리</th>
-          </tr>
-        </thead>
-        <tbody id="sa-tenant-tbody">
-          <tr><td colspan="9" style="text-align:center;color:#64748B;padding:24px;">기관 구독 현황을 불러오는 중입니다...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="card">
-    <div style="font-weight:900;font-size:13.5px;color:#1B365D;margin-bottom:8px;">서버 역할 · 데이터 저장소 및 클라우드 이전 안내</div>
-    <div class="srv-grid">
-      <div class="srv-box" id="sa-srv-info">서버 정보 확인 중...</div>
-      <div class="srv-box" style="margin-top:8px;background:#EFF6FF;border-color:#BFDBFE;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-          <b style="color:#1E3A8A;">버전 · 자동 업데이트 배포 (전 고객 동시 패치)</b>
-          <span id="sa-rel-hash" style="font-size:11px;font-weight:800;color:#1D4ED8;">빌드 해시: -</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <input type="text" id="sa-rel-ver" placeholder="버전 (예: 2026.11.30-1)" style="height:32px;padding:0 10px;border:1px solid #93C5FD;border-radius:6px;font-size:12.5px;font-weight:800;width:160px;">
-          <input type="text" id="sa-rel-notes" placeholder="업데이트 안내 문구 (선택)" style="height:32px;padding:0 10px;border:1px solid #93C5FD;border-radius:6px;font-size:12.5px;flex:1;min-width:200px;">
-          <label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#1E3A8A;cursor:pointer;">
-            <input type="checkbox" id="sa-rel-force"> 강제 즉시 새로고침
-          </label>
-          <button type="button" class="btn btn-pri" style="height:32px;padding:0 14px;font-size:12.5px;font-weight:900;" onclick="publishRelease()">패치 배포</button>
-        </div>
-      </div>
-      <div class="srv-box">
-        <b>운영 단계별 확장 구조</b><br>
-        • <b>1단계 (사무실 PC/미니PC + 고정 도메인):</b> 현재 켜진 <code>happycare_server.py</code>가 중앙 웹서버 역할을 하며, 모든 고객 기관 데이터는 기관기호 11자리별 폴더와 사내 NAS에 안전하게 격리 저장됩니다.<br>
-        • <b>2단계 (국내 클라우드 VPS 1대 이전):</b> 고객이 10곳을 넘으면 <code>engine</code>·<code>site</code>·<code>brand/erp</code> 폴더를 월 3~5만 원대 클라우드 서버로 복사해 24시간 365일 무중단 운영으로 즉시 전환합니다.
-      </div>
-    </div>
-  </section>
+<section class="card">
+<div class="filter-bar">
+<div class="pill-row" id="sa-filter-pills">
+<button type="button" class="fpill active" data-filter="ALL" onclick="setFilter('ALL')">전체</button>
+<button type="button" class="fpill" data-filter="FREE_UNLIMITED" onclick="setFilter('FREE_UNLIMITED')">영구무료</button>
+<button type="button" class="fpill" data-filter="FREE_TIER" onclick="setFilter('FREE_TIER')">무료플랜</button>
+<button type="button" class="fpill" data-filter="TRIAL" onclick="setFilter('TRIAL')">무료체험</button>
+<button type="button" class="fpill" data-filter="PAID" onclick="setFilter('PAID')">유료구독</button>
+<button type="button" class="fpill" data-filter="WARN" onclick="setFilter('WARN')">만료임박·잠금</button>
+</div>
+<input class="search-inp" id="sa-search" placeholder="기관기호 · 기관명 · 연락처 검색" oninput="renderTenantTable()">
 </div>
 
-<!-- 1. 신규 기관 개설 / 구독 설정 모달 -->
+<div class="tbl-wrap">
+<table class="sa-tbl">
+<thead>
+<tr>
+<th>기관기호</th>
+<th>기관명 · 연락처</th>
+<th>과금구분 / 플랜</th>
+<th>월 이용료</th>
+<th>만료일 (D-day)</th>
+<th>수급자 (현재/상한)</th>
+<th>활성기능</th>
+<th>상태</th>
+<th>관리</th>
+</tr>
+</thead>
+<tbody id="sa-tenant-tbody">
+<tr><td colspan="9" style="text-align:center;color:#64748B;padding:24px;">기관 구독 현황을 불러오는 중입니다...</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<div style="font-weight:900;font-size:13.5px;color:#1B365D;margin-bottom:8px;">서버 역할 · 데이터 저장소 및 클라우드 이전 안내</div>
+<div class="srv-grid">
+<div class="srv-box" id="sa-srv-info">서버 정보 확인 중...</div>
+<div class="srv-box" style="margin-top:8px;background:#EFF6FF;border-color:#BFDBFE;">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+<b style="color:#1E3A8A;">버전 · 자동 업데이트 배포 (전 고객 동시 패치)</b>
+<span id="sa-rel-hash" style="font-size:11px;font-weight:800;color:#1D4ED8;">빌드 해시: -</span>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+<input type="text" id="sa-rel-ver" placeholder="버전 (예: 2026.11.30-1)" style="height:32px;padding:0 10px;border:1px solid #93C5FD;border-radius:6px;font-size:12.5px;font-weight:800;width:160px;">
+<input type="text" id="sa-rel-notes" placeholder="업데이트 안내 문구 (선택)" style="height:32px;padding:0 10px;border:1px solid #93C5FD;border-radius:6px;font-size:12.5px;flex:1;min-width:200px;">
+<label style="display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#1E3A8A;cursor:pointer;">
+<input type="checkbox" id="sa-rel-force"> 강제 즉시 새로고침
+</label>
+<button type="button" class="btn btn-pri" style="height:32px;padding:0 14px;font-size:12.5px;font-weight:900;" onclick="publishRelease()">패치 배포</button>
+</div>
+</div>
+<div class="srv-box">
+<b>운영 단계별 확장 구조</b><br>
+• <b>1단계 (사무실 PC/미니PC + 고정 도메인):</b> 현재 켜진 <code>happycare_server.py</code>가 중앙 웹서버 역할을 하며, 모든 고객 기관 데이터는 기관기호 11자리별 폴더와 사내 NAS에 안전하게 격리 저장됩니다.<br>
+• <b>2단계 (국내 클라우드 VPS 1대 이전):</b> 고객이 10곳을 넘으면 <code>engine</code>·<code>site</code>·<code>brand/erp</code> 폴더를 월 3~5만 원대 클라우드 서버로 복사해 24시간 365일 무중단 운영으로 즉시 전환합니다.
+</div>
+</div>
+</section>
+</div>
+
 <div class="md-bg" id="md-tenant">
-  <div class="md-box">
-    <div class="md-head">
-      <span id="md-tenant-title">신규 기관 개설</span>
-      <button type="button" class="btn xs" onclick="closeMd('md-tenant')">닫기</button>
-    </div>
-    <div class="md-body">
-      <div class="preset-row">
-        <span style="font-size:11.5px;font-weight:900;color:#475569;align-self:center;">빠른 프리셋:</span>
-        <button type="button" class="btn xs" onclick="applyPreset('FREE_DIRECT')">직영 영구무료</button>
-        <button type="button" class="btn xs" onclick="applyPreset('FREE_PARTNER')">지인/제휴 영구무료</button>
-        <button type="button" class="btn xs" onclick="applyPreset('FREE_SMALL')">소규모 무료(15명)</button>
-        <button type="button" class="btn xs" onclick="applyPreset('TRIAL_30')">무료체험 30일</button>
-        <button type="button" class="btn xs" onclick="applyPreset('BASIC_30')">베이직 월 3만</button>
-        <button type="button" class="btn xs" onclick="applyPreset('PRO_50')">프로 월 5만</button>
-      </div>
-      <div class="fgrid">
-        <div class="fld">
-          <label for="t-agency">장기요양기관기호 (11자리 숫자) *</label>
-          <input class="inp" id="t-agency" placeholder="예: 33020000999" maxlength="13">
-        </div>
-        <div class="fld">
-          <label for="t-name">기관명 *</label>
-          <input class="inp" id="t-name" placeholder="예: 행복방문요양센터">
-        </div>
-        <div class="fld">
-          <label for="t-contact-nm">대표자 / 담당자 성함</label>
-          <input class="inp" id="t-contact-nm" placeholder="예: 김원장">
-        </div>
-        <div class="fld">
-          <label for="t-contact-ph">연락처</label>
-          <input class="inp" id="t-contact-ph" placeholder="예: 010-1234-5678">
-        </div>
-        <div class="fld">
-          <label for="t-login-id">기관 관리자 로그인 아이디</label>
-          <input class="inp" id="t-login-id" placeholder="예: 김원장 또는 admin">
-        </div>
-        <div class="fld">
-          <label for="t-login-pw">관리자 비밀번호 (수정 시 변경할 때만 입력)</label>
-          <div style="display:flex;gap:5px;">
-            <input class="inp" id="t-login-pw" placeholder="초기 비밀번호 입력">
-            <button type="button" class="btn xs" onclick="genTempPassword()">생성</button>
-          </div>
-        </div>
-        <div class="fld">
-          <label for="t-btype">과금 구분</label>
-          <select class="inp" id="t-btype" onchange="onBillingTypeChange()">
-            <option value="FREE_UNLIMITED">영구 무료 (직영/제휴)</option>
-            <option value="FREE_TIER">무료 플랜 (소규모/기능제한)</option>
-            <option value="TRIAL">무료 체험 (기간제)</option>
-            <option value="PAID">유료 구독</option>
-          </select>
-        </div>
-        <div class="fld">
-          <label for="t-plan">요금제 / 플랜명</label>
-          <input class="inp" id="t-plan" placeholder="예: 프로 유료구독">
-        </div>
-        <div class="fld">
-          <label for="t-fee">월 이용료 (원)</label>
-          <input class="inp" id="t-fee" type="number" min="0" step="1000" value="0">
-        </div>
-        <div class="fld">
-          <label for="t-exp">만료일 (무료는 비워둠)</label>
-          <input class="inp" id="t-exp" type="date">
-        </div>
-        <div class="fld">
-          <label for="t-grace">미납 유예일수 (일)</label>
-          <input class="inp" id="t-grace" type="number" min="0" value="7">
-        </div>
-        <div class="fld">
-          <label for="t-exp-action">만료 후 동작</label>
-          <select class="inp" id="t-exp-action">
-            <option value="READONLY">읽기전용 (조회·백업만 허용)</option>
-            <option value="LOCKED">접속잠금 (백업만 허용)</option>
-          </select>
-        </div>
-        <div class="fld">
-          <label for="t-max-pts">수급자 상한 (0 = 무제한)</label>
-          <input class="inp" id="t-max-pts" type="number" min="0" value="0">
-        </div>
-        <div class="fld">
-          <label for="t-max-pcs">허용 PC 대수 (0 = 무제한)</label>
-          <input class="inp" id="t-max-pcs" type="number" min="0" max="50" value="0">
-        </div>
-        <div class="fld">
-          <label for="t-support">본사 안내 연락처(배너 표시용)</label>
-          <input class="inp" id="t-support" placeholder="본사 고객센터">
-        </div>
-        <div class="fld full">
-          <label>사용 허용 기능 (기관별 ON/OFF)</label>
-          <div class="chk-row">
-            <label><input type="checkbox" id="t-f-erp" checked> 기본 ERP 전체</label>
-            <label><input type="checkbox" id="t-f-msg" checked> 스마트폰앱·메신저·봇·푸시</label>
-            <label><input type="checkbox" id="t-f-consult"> 통합 상담관제</label>
-            <label><input type="checkbox" id="t-f-nhis" checked> 공단 자동연동</label>
-          </div>
-        </div>
-        <div class="fld full">
-          <label for="t-linked-ags">연계 다기관 기호 (복수 기관 통합 관리 시 쉼표로 입력, 단독 기관은 비움)</label>
-          <input class="inp" id="t-linked-ags" placeholder="예: 33020000009, 33020000315">
-        </div>
-        <div class="fld full">
-          <label for="t-memo">본사 관리 메모 (계약 조건·입금 계좌 등)</label>
-          <textarea class="inp" id="t-memo" rows="2"></textarea>
-        </div>
-      </div>
-    </div>
-    <div class="md-foot">
-      <div>
-        <button type="button" class="btn danger" id="btn-t-delete" style="display:none;" onclick="deleteCurrentTenant()">기관 삭제</button>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn" onclick="closeMd('md-tenant')">취소</button>
-        <button type="button" class="btn pri" onclick="saveTenantForm()">저장 및 적용</button>
-      </div>
-    </div>
-  </div>
+<div class="md-box">
+<div class="md-head">
+<span id="md-tenant-title">신규 기관 개설</span>
+<button type="button" class="btn xs" onclick="closeMd('md-tenant')">닫기</button>
+</div>
+<div class="md-body">
+<div class="preset-row">
+<span style="font-size:11.5px;font-weight:900;color:#475569;align-self:center;">빠른 프리셋:</span>
+<button type="button" class="btn xs" onclick="applyPreset('FREE_DIRECT')">직영 영구무료</button>
+<button type="button" class="btn xs" onclick="applyPreset('FREE_PARTNER')">지인/제휴 영구무료</button>
+<button type="button" class="btn xs" onclick="applyPreset('FREE_SMALL')">소규모 무료(15명)</button>
+<button type="button" class="btn xs" onclick="applyPreset('TRIAL_30')">무료체험 30일</button>
+<button type="button" class="btn xs" onclick="applyPreset('BASIC_30')">베이직 월 3만</button>
+<button type="button" class="btn xs" onclick="applyPreset('PRO_50')">프로 월 5만</button>
+</div>
+<div class="fgrid">
+<div class="fld">
+<label for="t-agency">장기요양기관기호 (11자리 숫자) *</label>
+<input class="inp" id="t-agency" placeholder="예: 33020000999" maxlength="13">
+</div>
+<div class="fld">
+<label for="t-name">기관명 *</label>
+<input class="inp" id="t-name" placeholder="예: 행복방문요양센터">
+</div>
+<div class="fld">
+<label for="t-contact-nm">대표자 / 담당자 성함</label>
+<input class="inp" id="t-contact-nm" placeholder="예: 김원장">
+</div>
+<div class="fld">
+<label for="t-contact-ph">연락처</label>
+<input class="inp" id="t-contact-ph" placeholder="예: 010-1234-5678">
+</div>
+<div class="fld">
+<label for="t-login-id">기관 관리자 로그인 아이디</label>
+<input class="inp" id="t-login-id" placeholder="예: 김원장 또는 admin">
+</div>
+<div class="fld">
+<label for="t-login-pw">관리자 비밀번호 (수정 시 변경할 때만 입력)</label>
+<div style="display:flex;gap:5px;">
+<input class="inp" id="t-login-pw" placeholder="초기 비밀번호 입력">
+<button type="button" class="btn xs" onclick="genTempPassword()">생성</button>
+</div>
+</div>
+<div class="fld">
+<label for="t-btype">과금 구분</label>
+<select class="inp" id="t-btype" onchange="onBillingTypeChange()">
+<option value="FREE_UNLIMITED">영구 무료 (직영/제휴)</option>
+<option value="FREE_TIER">무료 플랜 (소규모/기능제한)</option>
+<option value="TRIAL">무료 체험 (기간제)</option>
+<option value="PAID">유료 구독</option>
+</select>
+</div>
+<div class="fld">
+<label for="t-plan">요금제 / 플랜명</label>
+<input class="inp" id="t-plan" placeholder="예: 프로 유료구독">
+</div>
+<div class="fld">
+<label for="t-fee">월 이용료 (원)</label>
+<input class="inp" id="t-fee" type="number" min="0" step="1000" value="0">
+</div>
+<div class="fld">
+<label for="t-exp">만료일 (무료는 비워둠)</label>
+<input class="inp" id="t-exp" type="date">
+</div>
+<div class="fld">
+<label for="t-grace">미납 유예일수 (일)</label>
+<input class="inp" id="t-grace" type="number" min="0" value="7">
+</div>
+<div class="fld">
+<label for="t-exp-action">만료 후 동작</label>
+<select class="inp" id="t-exp-action">
+<option value="READONLY">읽기전용 (조회·백업만 허용)</option>
+<option value="LOCKED">접속잠금 (백업만 허용)</option>
+</select>
+</div>
+<div class="fld">
+<label for="t-max-pts">수급자 상한 (0 = 무제한)</label>
+<input class="inp" id="t-max-pts" type="number" min="0" value="0">
+</div>
+<div class="fld">
+<label for="t-max-pcs">허용 PC 대수 (0 = 무제한)</label>
+<input class="inp" id="t-max-pcs" type="number" min="0" max="50" value="0">
+</div>
+<div class="fld">
+<label for="t-support">본사 안내 연락처(배너 표시용)</label>
+<input class="inp" id="t-support" placeholder="본사 고객센터">
+</div>
+<div class="fld full">
+<label>사용 허용 기능 (기관별 ON/OFF)</label>
+<div class="chk-row">
+<label><input type="checkbox" id="t-f-erp" checked> 기본 ERP 전체</label>
+<label><input type="checkbox" id="t-f-msg" checked> 스마트폰앱·메신저·봇·푸시</label>
+<label><input type="checkbox" id="t-f-consult"> 통합 상담관제</label>
+<label><input type="checkbox" id="t-f-nhis" checked> 공단 자동연동</label>
+</div>
+</div>
+<div class="fld full">
+<label for="t-linked-ags">연계 다기관 기호 (복수 기관 통합 관리 시 쉼표로 입력, 단독 기관은 비움)</label>
+<input class="inp" id="t-linked-ags" placeholder="예: 33020000009, 33020000315">
+</div>
+<div class="fld full">
+<label for="t-memo">본사 관리 메모 (계약 조건·입금 계좌 등)</label>
+<textarea class="inp" id="t-memo" rows="2"></textarea>
+</div>
+</div>
+</div>
+<div class="md-foot">
+<div>
+<button type="button" class="btn danger" id="btn-t-delete" style="display:none;" onclick="deleteCurrentTenant()">기관 삭제</button>
+</div>
+<div style="display:flex;gap:6px;">
+<button type="button" class="btn" onclick="closeMd('md-tenant')">취소</button>
+<button type="button" class="btn pri" onclick="saveTenantForm()">저장 및 적용</button>
+</div>
+</div>
+</div>
 </div>
 
-<!-- 2. 카톡 개통 안내문구 모달 -->
 <div class="md-bg" id="md-welcome">
-  <div class="md-box" style="max-width:560px;">
-    <div class="md-head">
-      <span>카카오톡 개통 안내문구</span>
-      <button type="button" class="btn xs" onclick="closeMd('md-welcome')">닫기</button>
-    </div>
-    <div class="md-body">
-      <div style="font-size:12px;color:#475569;margin-bottom:8px;">아래 문구를 복사해 고객 센터장님 카카오톡으로 바로 전달하세요.</div>
-      <textarea class="inp" id="welcome-msg-box" rows="13" readonly style="background:#F8FAFC;line-height:1.55;"></textarea>
-    </div>
-    <div class="md-foot" style="justify-content:flex-end;">
-      <button type="button" class="btn" onclick="closeMd('md-welcome')">닫기</button>
-      <button type="button" class="btn pri" onclick="copyWelcomeMsg()">문구 복사</button>
-    </div>
-  </div>
+<div class="md-box" style="max-width:560px;">
+<div class="md-head">
+<span>카카오톡 개통 안내문구</span>
+<button type="button" class="btn xs" onclick="closeMd('md-welcome')">닫기</button>
+</div>
+<div class="md-body">
+<div style="font-size:12px;color:#475569;margin-bottom:8px;">아래 문구를 복사해 고객 센터장님 카카오톡으로 바로 전달하세요.</div>
+<textarea class="inp" id="welcome-msg-box" rows="13" readonly style="background:#F8FAFC;line-height:1.55;"></textarea>
+</div>
+<div class="md-foot" style="justify-content:flex-end;">
+<button type="button" class="btn" onclick="closeMd('md-welcome')">닫기</button>
+<button type="button" class="btn pri" onclick="copyWelcomeMsg()">문구 복사</button>
+</div>
+</div>
 </div>
 
-<!-- 3. 입금 확인 · 기간 연장 이력 모달 -->
 <div class="md-bg" id="md-extend">
-  <div class="md-box" style="max-width:640px;">
-    <div class="md-head">
-      <span id="md-ext-title">이용기간 연장 및 입금 이력</span>
-      <button type="button" class="btn xs" onclick="closeMd('md-extend')">닫기</button>
-    </div>
-    <div class="md-body">
-      <div class="preset-row">
-        <button type="button" class="btn xs pri" onclick="quickExtend(1, 0)">+1개월</button>
-        <button type="button" class="btn xs pri" onclick="quickExtend(3, 0)">+3개월</button>
-        <button type="button" class="btn xs pri" onclick="quickExtend(6, 0)">+6개월</button>
-        <button type="button" class="btn xs pri" onclick="quickExtend(12, 0)">+12개월</button>
-        <button type="button" class="btn xs blue" onclick="quickExtend(0, 30, 'TRIAL', 0)">+30일 체험</button>
-      </div>
-      <div class="fgrid" style="margin-bottom:12px;">
-        <div class="fld"><label for="ext-months">연장 개월수</label><input class="inp" id="ext-months" type="number" min="0" value="1"></div>
-        <div class="fld"><label for="ext-days">추가 일수</label><input class="inp" id="ext-days" type="number" min="0" value="0"></div>
-        <div class="fld"><label for="ext-amt">입금 확인 금액 (원)</label><input class="inp" id="ext-amt" type="number" min="0" step="1000" value="0"></div>
-        <div class="fld"><label for="ext-method">결제 수단</label>
-          <select class="inp" id="ext-method">
-            <option value="계좌이체">계좌이체</option>
-            <option value="효성CMS">효성CMS</option>
-            <option value="카드">카드</option>
-            <option value="무료부여">무료부여</option>
-          </select>
-        </div>
-        <div class="fld full"><label for="ext-memo">연장 메모</label><input class="inp" id="ext-memo" placeholder="예: 11월 이용료 입금 확인"></div>
-      </div>
-      <div style="font-weight:900;font-size:12.5px;margin-bottom:6px;">최근 입금 · 연장 이력</div>
-      <div class="tbl-wrap" style="max-height:220px;overflow-y:auto;">
-        <table class="sa-tbl">
-          <thead><tr><th>일시</th><th>연장</th><th>금액</th><th>수단</th><th>새 만료일</th><th>메모</th></tr></thead>
-          <tbody id="ext-hist-tbody"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="md-foot" style="justify-content:flex-end;">
-      <button type="button" class="btn" onclick="closeMd('md-extend')">닫기</button>
-      <button type="button" class="btn pri" onclick="submitExtendForm()">연장 확정</button>
-    </div>
-  </div>
+<div class="md-box" style="max-width:640px;">
+<div class="md-head">
+<span id="md-ext-title">이용기간 연장 및 입금 이력</span>
+<button type="button" class="btn xs" onclick="closeMd('md-extend')">닫기</button>
+</div>
+<div class="md-body">
+<div class="preset-row">
+<button type="button" class="btn xs pri" onclick="quickExtend(1, 0)">+1개월</button>
+<button type="button" class="btn xs pri" onclick="quickExtend(3, 0)">+3개월</button>
+<button type="button" class="btn xs pri" onclick="quickExtend(6, 0)">+6개월</button>
+<button type="button" class="btn xs pri" onclick="quickExtend(12, 0)">+12개월</button>
+<button type="button" class="btn xs blue" onclick="quickExtend(0, 30, 'TRIAL', 0)">+30일 체험</button>
+</div>
+<div class="fgrid" style="margin-bottom:12px;">
+<div class="fld"><label for="ext-months">연장 개월수</label><input class="inp" id="ext-months" type="number" min="0" value="1"></div>
+<div class="fld"><label for="ext-days">추가 일수</label><input class="inp" id="ext-days" type="number" min="0" value="0"></div>
+<div class="fld"><label for="ext-amt">입금 확인 금액 (원)</label><input class="inp" id="ext-amt" type="number" min="0" step="1000" value="0"></div>
+<div class="fld"><label for="ext-method">결제 수단</label>
+<select class="inp" id="ext-method">
+<option value="계좌이체">계좌이체</option>
+<option value="효성CMS">효성CMS</option>
+<option value="카드">카드</option>
+<option value="무료부여">무료부여</option>
+</select>
+</div>
+<div class="fld full"><label for="ext-memo">연장 메모</label><input class="inp" id="ext-memo" placeholder="예: 11월 이용료 입금 확인"></div>
+</div>
+<div style="font-weight:900;font-size:12.5px;margin-bottom:6px;">최근 입금 · 연장 이력</div>
+<div class="tbl-wrap" style="max-height:220px;overflow-y:auto;">
+<table class="sa-tbl">
+<thead><tr><th>일시</th><th>연장</th><th>금액</th><th>수단</th><th>새 만료일</th><th>메모</th></tr></thead>
+<tbody id="ext-hist-tbody"></tbody>
+</table>
+</div>
+</div>
+<div class="md-foot" style="justify-content:flex-end;">
+<button type="button" class="btn" onclick="closeMd('md-extend')">닫기</button>
+<button type="button" class="btn pri" onclick="submitExtendForm()">연장 확정</button>
+</div>
+</div>
 </div>
 
 <div id="sa-toast"></div>

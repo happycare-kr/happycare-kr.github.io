@@ -1,5 +1,11 @@
-// L1 장기요양 통합앱 PWA Service Worker (v74 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push)
-const SHELL_CACHE = 'l1-shell-v74';
+// L1 장기요양 통합앱 PWA Service Worker (v75 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push)
+const SHELL_CACHE = 'l1-shell-v75';
+const SHELL_PATHS = new Set([
+  '/', '/care_app.html', '/mobile_app.html', '/erp.html',
+  '/payroll_workstation.html', '/admin_dashboard.html', '/super_admin.html',
+  '/doc_view.html', '/l1_narrative_engine.js', '/l1_doc_scanner.js',
+  '/manifest.json', '/happycare_app.ico',
+]);
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
@@ -40,20 +46,7 @@ self.addEventListener('fetch', (e) => {
       e.respondWith(fetch(e.request, { cache: 'no-store' }));
       return;
     }
-    const isShellAsset = (
-      p === '/' ||
-      p === '/care_app.html' ||
-      p === '/mobile_app.html' ||
-      p === '/erp.html' ||
-      p === '/payroll_workstation.html' ||
-      p === '/doc_view.html' ||
-      p === '/l1_narrative_engine.js' ||
-      p === '/l1_doc_scanner.js' ||
-      p === '/manifest.json' ||
-      p === '/happycare_app.ico' ||
-      p.startsWith('/assets/') ||
-      p.startsWith('/vendor/')
-    );
+    const isShellAsset = SHELL_PATHS.has(p) || p.startsWith('/assets/') || p.startsWith('/vendor/');
     if (isShellAsset) {
       e.respondWith((async () => {
         const cache = await caches.open(SHELL_CACHE);
