@@ -4,7 +4,7 @@ const SHELL_PATHS = new Set([
   '/', '/care_app.html', '/mobile_app.html', '/erp.html',
   '/payroll_workstation.html', '/admin_dashboard.html', '/super_admin.html',
   '/doc_view.html', '/l1_narrative_engine.js', '/l1_doc_scanner.js',
-  '/manifest.json', '/happycare_app.ico',
+  '/manifest.json', '/l1_erp_app.ico', '/happycare_app.ico',
 ]);
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
