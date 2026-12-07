@@ -734,7 +734,7 @@ ov.querySelectorAll('.hc-ds-mode-btn').forEach((b) => {
 b.style.background = (b.dataset.mode === scanMode) ? '#2563EB' : '#334155';
 });
 const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-const tid = ctrl ? setTimeout(() => ctrl.abort(), 7000) : null;
+const tid = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
 try {
 const pin = (typeof window.getAppAuthPin === 'function') ? window.getAppAuthPin() : '';
 const r = await fetch('/api/erp/doc_scanner/process', {
