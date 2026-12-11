@@ -462,8 +462,8 @@ document.getElementById('kpi-warn').textContent = ((k.expiringOrOverdueCount || 
 }
 function renderServerInfo(info) {
 const erpUrl = info.erpUrl || info.fixedPortalUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
-const appUrl = info.appUrl || 'https://happycare-kr.github.io/go/';
-const signupUrl = info.signupUrl || 'https://happycare-kr.github.io/go/signup.html';
+const appUrl = info.appUrl || 'https://l1erp.github.io/';
+const signupUrl = info.signupUrl || 'https://l1erp.github.io/signup.html';
 const domainBadge = info.namedConfigured && info.namedHostname
 ? ('고정 도메인: https://' + info.namedHostname)
 : (info.isFixedDomain ? ('서비스 도메인: ' + info.publicBaseUrl) : ((info.tunnelActive && info.tunnelUrl) ? ('외부 HTTPS 연결: ' + info.tunnelUrl) : ('로컬 서버: ' + (info.localUrl || window.location.origin))));
@@ -484,7 +484,7 @@ navigator.clipboard?.writeText(u).then(() => toast('접속 주소 복사 완료:
 }
 function copySignupUrl() {
 const info = _overview.serverInfo || {};
-const u = info.signupUrl || 'https://happycare-kr.github.io/go/signup.html';
+const u = info.signupUrl || 'https://l1erp.github.io/signup.html';
 navigator.clipboard?.writeText(u).then(() => toast('가입 신청서 주소 복사 완료: ' + u)).catch(() => prompt('아래 주소를 복사하세요:', u));
 }
 function setFilter(f) {
@@ -760,7 +760,7 @@ const t = (_overview.tenants || []).find(x => x.agency === ag);
 if (!t) return;
 const info = _overview.serverInfo || {};
 const loginUrl = info.erpUrl || info.fixedPortalUrl || ((info.tunnelUrl || info.localUrl || window.location.origin) + '/erp.html');
-const rawAppUrl = info.appUrl || 'https://happycare-kr.github.io/go/';
+const rawAppUrl = info.appUrl || 'https://l1erp.github.io/';
 const appUrlWithAg = rawAppUrl + (rawAppUrl.indexOf('?') >= 0 ? '&ag=' : '?ag=') + encodeURIComponent(t.agency);
 const msg =
 '[L1 장기요양 통합관리 시스템 개통 안내]\n' +
