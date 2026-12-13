@@ -11,6 +11,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))))
+      .then(() => caches.open(SHELL_CACHE).then((c) => Promise.all(['/', '/care_app.html', '/mobile_app.html'].map((u) => c.delete(u).catch(() => {})))).catch(() => {}))
       .then(() => self.clients.claim())
   );
 });
@@ -57,18 +58,21 @@ self.addEventListener('fetch', (e) => {
           }
           return resp;
         }).catch(() => null);
+        if (e.request.mode === 'navigate') {
+          const netResp = await netPromise;
+          if (netResp) return netResp;
+          if (cached) return cached;
+          return new Response(
+            '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오프라인 상태</title></head><body style="font-family:sans-serif;text-align:center;padding:44px 18px;color:#1E3A8A;"><h3>네트워크 연결이 원활하지 않습니다</h3><p>인터넷 연결을 확인한 뒤 새로고침 해주세요.</p><button onclick="location.reload()" style="padding:10px 18px;border:none;border-radius:8px;background:#1E3A8A;color:#fff;font-weight:700;">다시 시도</button></body></html>',
+            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
+          );
+        }
         if (cached) {
           e.waitUntil(netPromise);
           return cached;
         }
         const netResp = await netPromise;
         if (netResp) return netResp;
-        if (e.request.mode === 'navigate') {
-          return new Response(
-            '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>오프라인 상태</title></head><body style="font-family:sans-serif;text-align:center;padding:44px 18px;color:#1E3A8A;"><h3>네트워크 연결이 원활하지 않습니다</h3><p>인터넷 연결을 확인한 뒤 새로고침 해주세요.</p><button onclick="location.reload()" style="padding:10px 18px;border:none;border-radius:8px;background:#1E3A8A;color:#fff;font-weight:700;">다시 시도</button></body></html>',
-            { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
-          );
-        }
         return Response.error();
       })());
       return;
