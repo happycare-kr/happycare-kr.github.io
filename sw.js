@@ -1,4 +1,4 @@
-// L1 장기요양 통합앱 PWA Service Worker (v75 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push)
+// L1 장기요양 통합앱 PWA Service Worker (v75 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push | build: 2026-12-14-1255)
 const SHELL_CACHE = 'l1-shell-v75';
 const SHELL_PATHS = new Set([
   '/', '/care_app.html', '/mobile_app.html', '/erp.html',
@@ -11,7 +11,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))))
-      .then(() => caches.open(SHELL_CACHE).then((c) => Promise.all(['/', '/care_app.html', '/mobile_app.html'].map((u) => c.delete(u).catch(() => {})))).catch(() => {}))
+      .then(() => caches.open(SHELL_CACHE).then((c) => Promise.all(['/', '/care_app.html', '/mobile_app.html', '/admin_dashboard.html'].map((u) => c.delete(u).catch(() => {})))).catch(() => {}))
       .then(() => self.clients.claim())
   );
 });
