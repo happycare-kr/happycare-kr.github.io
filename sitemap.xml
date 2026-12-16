@@ -7,6 +7,24 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://happycare-kr.github.io/copay-calculator.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://happycare-kr.github.io/grade-score-test.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://happycare-kr.github.io/family-care-calculator.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://happycare-kr.github.io/consult.html</loc>
     <lastmod>2026-12-16</lastmod>
     <changefreq>daily</changefreq>

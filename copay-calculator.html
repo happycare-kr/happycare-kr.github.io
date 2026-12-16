@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>2026·2027 노인장기요양 본인부담금·월 한도액 자동 계산기 | 행복한케어</title>
+<meta name="description" content="장기요양 1~5등급·인지지원등급 월 한도액과 일반(15%)·감경(9%·6%)·기초생활수급자(법정 0%) 본인부담금, 30~240분 방문요양 예상 비용을 바로 계산하세요.">
+<meta name="keywords" content="장기요양등급 본인부담금 계산기, 방문요양 비용 계산기, 장기요양 월 한도액, 2026 장기요양 수가, 방문요양 본인부담금">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://happycare-kr.github.io/copay-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026·2027 노인장기요양 본인부담금·월 한도액 자동 계산기 | 행복한케어">
+<meta property="og:description" content="장기요양 1~5등급·인지지원등급 월 한도액과 일반(15%)·감경(9%·6%)·기초생활수급자(법정 0%) 본인부담금, 30~240분 방문요양 예상 비용을 바로 계산하세요.">
+<meta property="og:url" content="https://happycare-kr.github.io/copay-calculator.html">
+<meta property="og:site_name" content="행복한케어 방문요양센터">
+<meta property="og:locale" content="ko_KR">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "노인장기요양 본인부담금·월 한도액 자동 계산기", "url": "https://happycare-kr.github.io/copay-calculator.html", "applicationCategory": "FinanceApplication", "operatingSystem": "All", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "provider": {"@type": "Organization", "name": "행복한케어 방문요양센터", "url": "https://happycare-kr.github.io"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "장기요양 본인부담률은 어떻게 구분되나요?", "acceptedAnswer": {"@type": "Answer", "text": "재가급여(방문요양·방문목욕 등) 기준 일반 대상자는 15%, 경감 대상자는 소득·재산 기준에 따라 6% 또는 9%, 기초생활수급권자는 법정 본인부담금 0%가 적용됩니다."}}, {"@type": "Question", "name": "월 한도액을 초과하면 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "월 한도액 범위 내 이용분만 공단 지원이 적용되며, 한도액을 초과한 이용분은 전액(100%) 본인부담으로 계산됩니다."}}]}</script>
+<style>:root{--brand:#0f766e;--brand-dark:#115e59;--brand-soft:#f0fdfa;--ink:#13201e;--muted:#51625f;--line:#d7e5e2;--bg:#f6faf9;--accent:#d97706;--card:#ffffff}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}a{color:var(--brand);text-decoration:none}.wrap{max-width:860px;margin:0 auto;padding:0 16px}header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.05rem;color:var(--brand-dark)}.nav-links{display:flex;gap:10px;flex-wrap:wrap;font-size:0.88rem}.nav-links a{color:var(--muted);padding:4px 8px;border-radius:6px}.nav-links a.active,.nav-links a:hover{background:var(--brand-soft);color:var(--brand-dark);font-weight:700}.hero{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;padding:28px 0 24px}.hero h1{margin:0 0 8px;font-size:1.55rem;line-height:1.35}.hero p{margin:0;font-size:0.95rem;opacity:0.94}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 2px 10px rgba(15,118,110,0.05)}.card h2{margin:0 0 12px;font-size:1.15rem;color:var(--brand-dark)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}label{display:block;font-size:0.86rem;font-weight:700;margin-bottom:5px;color:#1e3532}select,input[type=number]{width:100%;padding:10px 12px;border:1px solid #b9d1cc;border-radius:10px;font-size:0.98rem;background:#fff;color:var(--ink)}.result-box{background:var(--brand-soft);border:1.5px solid #99d5cc;border-radius:12px;padding:16px;margin-top:14px}.res-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}.kpi .k{font-size:0.8rem;color:var(--muted)}.kpi .v{font-size:1.2rem;font-weight:800;color:var(--brand-dark);margin-top:3px}.kpi.warn .v{color:#b45309}.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:0.86rem;color:#78350f;margin-top:12px}.check-group{margin-bottom:14px}.check-group h3{margin:0 0 8px;font-size:0.98rem;color:var(--brand-dark);border-bottom:1px solid var(--line);padding-bottom:4px}.chk-item{display:flex;align-items:flex-start;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-weight:500;font-size:0.92rem;margin:2px 0}.chk-item:hover{background:#f2faf8}.chk-item input{margin-top:4px;transform:scale(1.15)}.cta-box{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border-radius:14px;padding:22px;margin:22px 0;text-align:center}.cta-box h2{margin:0 0 6px;font-size:1.2rem}.cta-box p{margin:0 0 14px;font-size:0.92rem;opacity:0.95}.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:800;font-size:0.92rem}.btn-white{background:#fff;color:var(--brand-dark)}.btn-amber{background:#fbbf24;color:#1f2937}.btn-outline{border:1.5px solid rgba(255,255,255,0.85);color:#fff}.faq details{border-top:1px solid var(--line);padding:11px 0}.faq summary{font-weight:700;cursor:pointer;color:var(--ink)}.faq p{margin:6px 0 0;font-size:0.92rem;color:var(--muted)}.tool-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.tool-link{display:block;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink)}.tool-link strong{display:block;color:var(--brand-dark);margin-bottom:3px}.tool-link span{font-size:0.82rem;color:var(--muted)}footer{padding:22px 0 36px;font-size:0.82rem;color:var(--muted);text-align:center;border-top:1px solid var(--line);margin-top:26px}table{width:100%;border-collapse:collapse;font-size:0.88rem;margin-top:10px}th,td{border:1px solid var(--line);padding:8px;text-align:center}th{background:var(--brand-soft);color:var(--brand-dark)}</style>
+</head><body>
+<header>
+<div class="wrap nav">
+<a class="logo" href="/index.html">행복한케어 방문요양센터</a>
+<nav class="nav-links" aria-label="주요 메뉴">
+<a href="/copay-calculator.html" class="active">본인부담금 계산기</a>
+<a href="/grade-score-test.html">등급 모의 자가진단</a>
+<a href="/family-care-calculator.html">가족요양 계산기</a>
+<a href="/visit-care.html">방문요양</a>
+<a href="/bath-care.html">방문목욕</a>
+<a href="/consult.html">무료상담</a>
+</nav>
+</div>
+</header>
+<section class="hero">
+<div class="wrap">
+<h1>2026·2027 노인장기요양 본인부담금·월 한도액 계산기</h1>
+<p>등급·본인부담률·1일 방문요양 시간·월 이용일수를 선택하면 예상 월 총급여액, 공단부담금, 본인부담금, 잔여 한도액을 즉시 계산해 드립니다.</p>
+</div>
+</section>
+<main class="wrap">
+<section class="card">
+<h2>조건 선택</h2>
+<div class="grid">
+<div>
+<label for="grade">장기요양등급</label>
+<select id="grade">
+<option value="1">1등급 (월 한도 약 2,306,400원)</option>
+<option value="2">2등급 (월 한도 약 2,083,400원)</option>
+<option value="3" selected>3등급 (월 한도 약 1,485,700원)</option>
+<option value="4">4등급 (월 한도 약 1,370,600원)</option>
+<option value="5">5등급 (월 한도 약 1,177,000원)</option>
+<option value="6">인지지원등급 (월 한도 약 657,400원)</option>
+</select>
+</div>
+<div>
+<label for="rate">법정 본인부담률</label>
+<select id="rate">
+<option value="0.15" selected>일반 대상자 (15%)</option>
+<option value="0.09">감경 대상자 (9%)</option>
+<option value="0.06">감경 대상자 (6%)</option>
+<option value="0">기초생활수급자 (법정 0%)</option>
+</select>
+</div>
+<div>
+<label for="minutes">1회 방문요양 시간</label>
+<select id="minutes">
+<option value="16940">30분 이상</option>
+<option value="24580">60분 이상</option>
+<option value="33120">90분 이상</option>
+<option value="42160">120분 이상</option>
+<option value="49160">150분 이상</option>
+<option value="55350" selected>180분 이상 (3시간)</option>
+<option value="61550">210분 이상</option>
+<option value="67740">240분 이상 (4시간)</option>
+</select>
+</div>
+<div>
+<label for="days">월 이용일수 (일)</label>
+<input id="days" type="number" min="1" max="31" value="20">
+</div>
+</div>
+<div class="result-box" aria-live="polite">
+<div class="res-grid">
+<div class="kpi"><div class="k">예상 월 총급여액</div><div class="v" id="outTotal">-</div></div>
+<div class="kpi"><div class="k">공단 부담금</div><div class="v" id="outNhis">-</div></div>
+<div class="kpi"><div class="k">예상 본인부담금</div><div class="v" id="outCopay">-</div></div>
+<div class="kpi" id="kpiRemain"><div class="k">잔여 월 한도액</div><div class="v" id="outRemain">-</div></div>
+</div>
+<p id="outNote" style="margin:10px 0 0;font-size:0.86rem;color:#1e3532"></p>
+</div>
+<div class="notice">
+안내: 위 금액은 2026년 기준 근사 수가를 적용한 참고용 모의 계산 결과이며, 야간·휴일 가산(30%)이나 인지활동형·방문목욕 병행 여부에 따라 실제 청구액은 달라질 수 있습니다. 기초생활수급자 법정 0% 및 감경 6·9%는 국민건강보험공단 자격 기준을 따릅니다.
+</div>
+</section>
+<section class="card faq">
+<h2>자주 묻는 질문</h2>
+<details open>
+<summary>방문요양과 방문목욕을 같이 쓰면 한도액이 따로 주어지나요?</summary>
+<p>아닙니다. 방문요양·방문목욕·주야간보호·단기보호 등 재가급여는 하나의 월 한도액 안에서 합산하여 사용합니다.</p>
+</details>
+<details>
+<summary>등급별 월 한도액은 매년 바뀌나요?</summary>
+<p>보건복지부 장기요양위원회 고시에 따라 매년 수가와 월 한도액이 조정될 수 있으므로, 계약 전 최신 고시 금액을 확인하시는 것이 정확합니다.</p>
+</details>
+</section>
+</main>
+<script>
+(function(){
+  const LIMITS = {1:2306400, 2:2083400, 3:1485700, 4:1370600, 5:1177000, 6:657400};
+  const fmt = n => Math.round(n).toLocaleString("ko-KR") + "원";
+  function calc(){
+    const g = document.getElementById("grade").value;
+    const rate = parseFloat(document.getElementById("rate").value);
+    const unit = parseInt(document.getElementById("minutes").value, 10);
+    let days = parseInt(document.getElementById("days").value, 10) || 1;
+    days = Math.max(1, Math.min(31, days));
+    const limit = LIMITS[g] || LIMITS[3];
+    const total = unit * days;
+    const within = Math.min(total, limit);
+    const over = Math.max(0, total - limit);
+    const copay = Math.round(within * rate) + over;
+    const nhis = within - Math.round(within * rate);
+    const remain = limit - total;
+    document.getElementById("outTotal").textContent = fmt(total);
+    document.getElementById("outNhis").textContent = fmt(nhis);
+    document.getElementById("outCopay").textContent = fmt(copay);
+    document.getElementById("outRemain").textContent = (remain >= 0 ? fmt(remain) : "초과 " + fmt(-remain));
+    const kpiR = document.getElementById("kpiRemain");
+    kpiR.classList.toggle("warn", remain < 0);
+    document.getElementById("outNote").textContent = remain >= 0
+      ? "월 한도액 범위 내에서 안정적으로 이용 가능합니다. 남은 한도액으로 방문목욕이나 추가 돌봄 설계가 가능합니다."
+      : "월 한도액을 " + fmt(-remain) + " 초과했습니다. 초과분은 100% 본인부담으로 합산되므로 1일 시간 또는 월 일수를 조정해 보세요.";
+  }
+  ["grade","rate","minutes","days"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+  calc();
+})();
+</script>
+<section class="wrap">
+<div class="card">
+<h2>다른 무료 장기요양 계산기·가이드</h2>
+<div class="tool-links">
+<a class="tool-link" href="/grade-score-test.html"><strong>장기요양등급 모의 자가진단</strong><span>신체·인지·행동 체크리스트로 참고 인정점수 확인</span></a>
+<a class="tool-link" href="/family-care-calculator.html"><strong>가족요양 급여·겸업 계산기</strong><span>60분·90분 조건 및 직장인 160시간 겸업 여부 확인</span></a>
+<a class="tool-link" href="/daejeon-care-center.html"><strong>대전 방문요양센터 안내</strong><span>유성구·서구·중구·대덕구·동구 전 지역 출동</span></a>
+</div>
+</div>
+<div class="cta-box">
+<h2>계산 결과를 바탕으로 정확한 돌봄 계획을 상담해 보세요</h2>
+<p>국민건강보험공단 지정 행복한케어 방문요양센터(대전 유성구 봉명동) 사회복지사가 등급 신청부터 이용 시간 설계까지 친절히 안내합니다.</p>
+<div class="btns">
+<a class="btn btn-white" href="tel:0507-1349-4004">전화 상담 0507-1349-4004</a>
+<a class="btn btn-amber" href="https://booking.naver.com/booking/13/bizes/1777154" target="_blank" rel="noopener">네이버 무료 방문상담 예약</a>
+<a class="btn btn-outline" href="https://map.naver.com/p/entry/place/1971116642" target="_blank" rel="noopener">스마트플레이스 보기</a>
+</div>
+</div>
+</section>
+<footer>
+<div class="wrap">
+<div><strong>행복한케어 방문요양센터</strong> · 국민건강보험공단 지정 재가장기요양기관 · 대전 유성구 온천동로65번길 18, 2층</div>
+<div>본 페이지의 계산기 결과는 참고용이며, 실제 본인부담금·등급 판정·수가 적용은 국민건강보험공단 고시 기준 및 개인별 판정에 따릅니다.</div>
+<div><a href="https://happycare-kr.github.io/">공식 홈페이지</a> · <a href="https://happycare-kr.github.io/resources.html">수가·법정서식 자료실</a> · <a href="https://happycare-kr.github.io/consult.html">문의게시판</a></div>
+</div>
+</footer>
+</body>
+</html>
