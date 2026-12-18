@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "mode": "quick",
-  "url": "https://twist-arts-sofa-flags.trycloudflare.com",
-  "appUrl": "https://twist-arts-sofa-flags.trycloudflare.com/care_app.html",
-  "erpUrl": "https://twist-arts-sofa-flags.trycloudflare.com/erp.html",
-  "docUrl": "https://twist-arts-sofa-flags.trycloudflare.com/doc_view.html",
-  "signupUrl": "https://twist-arts-sofa-flags.trycloudflare.com/signup.html",
-  "updatedAt": "2026-12-19 02:04:15"
+  "mode": "tailscale_funnel",
+  "url": "https://pc-240710.tailae0692.ts.net:8443",
+  "appUrl": "https://pc-240710.tailae0692.ts.net:8443/care_app.html",
+  "erpUrl": "https://pc-240710.tailae0692.ts.net:8443/erp.html",
+  "docUrl": "https://pc-240710.tailae0692.ts.net:8443/doc_view.html",
+  "signupUrl": "https://pc-240710.tailae0692.ts.net:8443/signup.html",
+  "updatedAt": "2026-12-19 02:07:26"
 }
