@@ -286,148 +286,225 @@
     );
   };
 
-  // 2. 장기요양급여 제공계획서 (국민건강보험공단 표준서식 · 기관평가 15 기준)
+  // 2. 장기요양급여 제공 계획서 (「노인장기요양보험법 시행규칙」 [별지 제11호의3서식] <개정 2021. 6. 30.> 원본 양식)
   window.buildClientCarePlanDocHtml = function (c) {
     c = c || {};
     var pt = _partyInfo(c, 'CAREPLAN');
     var sm = _hcCalcClientPlanSummary(c);
-    var cpRate = c['본인부담율'] || (sm.ratePct + '%');
-    var copayKind = sm.ratePct === 0 ? '기초(0%)' : (sm.ratePct <= 6 ? '의료·감경(6%)' : (sm.ratePct <= 9 ? '감경(9%)' : '일반(15%)'));
-    var divStr = String(c['구분'] || '신규');
-    var isFirst = divStr === '신규';
-    var isChange = divStr.indexOf('변경') >= 0;
-    var isRegular = !isFirst && !isChange;
-    var nextEvalDt = _addMonthsIso(pt.stDt, 6);
-    var signedDateDisp = _fmtKoDate(c.carePlanSignedAt || pt.stDt);
+    var careSlots = sm.items.filter(function (it) { return it.svcType === '방문요양' || it.svcType === '가족요양' || it.svcType === '인지활동'; });
+    var bathSlots = sm.items.filter(function (it) { return it.svcType === '방문목욕'; });
+    var nurseSlots = sm.items.filter(function (it) { return it.svcType === '방문간호'; });
+    var hasCare = careSlots.length > 0;
+    var hasBath = bathSlots.length > 0;
+    var hasNurse = nurseSlots.length > 0;
 
-    var hasCare = sm.svcTypes.some(function (t) { return t === '방문요양' || t === '가족요양' || t === '인지활동'; });
-    var hasFam = sm.svcTypes.indexOf('가족요양') >= 0;
-    var hasCog = sm.svcTypes.indexOf('인지활동') >= 0;
-    var hasBath = sm.svcTypes.indexOf('방문목욕') >= 0;
-    var hasNurse = sm.svcTypes.indexOf('방문간호') >= 0;
+    var contractPeriod = _esc(pt.stDt) + ' ~ ' + _esc(pt.edDt);
+    var consentDateDisp = c.carePlanSignedAt || pt.stDt;
+    var notifyDateDisp = c['통보일'] || pt.stDt;
+    var signedDateKo = _fmtKoDate(consentDateDisp);
+    var writerLabel = '사회복지사 ' + _esc(pt.swNm);
 
-    var chk = function (on) { return on ? '[✓]' : '[ ]'; };
-    var weekMap = { '월': [], '화': [], '수': [], '목': [], '금': [], '토': [], '일': [] };
-    sm.items.forEach(function (it) {
-      it.days.forEach(function (d) {
-        if (weekMap[d]) weekMap[d].push('<b>' + _esc(it.svcType) + '</b><br>' + _esc(it.start) + '~' + _esc(it.end));
-      });
-    });
+    var sec4Row = function (label, active) {
+      return '<tr>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + label + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + (active ? _esc(pt.stDt) : '') + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + (active ? contractPeriod : '') + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + (active ? contractPeriod : '') + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + (active ? _esc(pt.stDt) : '') + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + (active ? _esc(notifyDateDisp) : '') + '</td>' +
+        '</tr>';
+    };
 
-    var domainRows = '';
+    var careFreq = careSlots.length ? ('주 ' + careSlots[0].days.length + '회') : '';
+    var careMins = careSlots.length ? (careSlots[0].mins + '분') : '';
+    var bathFreq = bathSlots.length ? ('주 ' + bathSlots[0].days.length + '회') : '';
+    var bathMins = bathSlots.length ? (bathSlots[0].mins + '분') : '';
+    var nurseFreq = nurseSlots.length ? ('주 ' + nurseSlots[0].days.length + '회') : '';
+    var nurseMins = nurseSlots.length ? (nurseSlots[0].mins + '분') : '';
+
+    var detailRows = [];
     if (hasCare) {
-      domainRows +=
-        '<tr><td style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:800;">방문요양</td><td style="border:1px solid #0F172A;padding:4px;font-weight:700;">신체활동 지원</td><td style="border:1px solid #0F172A;padding:4px;">세면·구강청결, 몸단장, 옷 갈아입기, 화장실 이용, 체위변경·이동보조, 식사 도움 및 낙상·욕창 예방 관찰</td><td style="border:1px solid #0F172A;padding:4px;text-align:center;">계획시간 내<br>(매 방문 시)</td></tr>' +
-        '<tr><td style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:800;">방문요양</td><td style="border:1px solid #0F172A;padding:4px;font-weight:700;">인지활동·정서지원</td><td style="border:1px solid #0F172A;padding:4px;">인지자극·회상훈련(인지기능 유지), 말벗·격려·의사소통 지원, 보호자 안부 및 정서적 안정 도모</td><td style="border:1px solid #0F172A;padding:4px;text-align:center;">매 방문 시<br>(60분 내외)</td></tr>' +
-        '<tr><td style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:800;">방문요양</td><td style="border:1px solid #0F172A;padding:4px;font-weight:700;">일상생활 함께하기</td><td style="border:1px solid #0F172A;padding:4px;">수급자 식사 준비·설거지, 생활공간 청결·환기, 세탁, 생필품 구매·외출·병원 동행(수급자 본인 중심)</td><td style="border:1px solid #0F172A;padding:4px;text-align:center;">매 방문 시<br>(필요 시)</td></tr>';
+      detailRows.push(['방문요양', '신체활동지원', '개인위생 및 안전한 이동 유지', '세면·구강청결, 몸단장, 이동 보조 필요', '세면·구강관리, 옷 갈아입기, 화장실 이용·이동 부축', careFreq, careMins, writerLabel]);
+      detailRows.push(['방문요양', '인지활동·정서지원', '인지기능 유지 및 정서적 안정', '고립감 예방 및 인지자극 지원 필요', '말벗·의사소통 지원, 회상·인지활동 및 상태 관찰', careFreq, '60분', writerLabel]);
+      detailRows.push(['방문요양', '일상생활지원', '쾌적한 생활환경 및 영양 유지', '수급자 중심 가사·식사 지원 필요', '식사 준비·설거지, 주변 정리정돈·환기, 세탁·외출 동행', careFreq, careMins, writerLabel]);
     }
     if (hasBath) {
-      domainRows += '<tr><td style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:800;">방문목욕</td><td style="border:1px solid #0F172A;padding:4px;font-weight:700;">목욕 및 위생관리</td><td style="border:1px solid #0F172A;padding:4px;">목욕 전·후 활력징후 확인, 2인 요양보호사 안전 목욕(차량/가정내), 피부·욕창 상태 점검 및 보습·환의</td><td style="border:1px solid #0F172A;padding:4px;text-align:center;">계획 요일<br>(회당 60분+)</td></tr>';
+      detailRows.push(['방문목욕', '신체청결(목욕)', '피부 위생 및 욕창 예방', '가정 내 안전 목욕 지원 필요', '활력징후 확인 후 2인 안전 목욕 및 피부관찰·환의', bathFreq, bathMins, writerLabel]);
     }
     if (hasNurse) {
-      domainRows += '<tr><td style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:800;">방문간호</td><td style="border:1px solid #0F172A;padding:4px;font-weight:700;">간호처치·건강관리</td><td style="border:1px solid #0F172A;padding:4px;">방문간호지시서에 따른 활력징후 측정, 투약관리, 상처·도뇨관·비위관 관리 및 건강상태 상담</td><td style="border:1px solid #0F172A;padding:4px;text-align:center;">지시서 기준<br>(계획 횟수)</td></tr>';
+      detailRows.push(['방문간호', '간호처치·관리', '건강상태 유지 및 질환 관리', '방문간호지시서에 따른 처치 필요', '활력징후 측정, 투약관리, 상처·관 관리 및 상담', nurseFreq, nurseMins, writerLabel]);
     }
-
-    var costRows = sm.items.map(function (it) {
-      var itemCopay = Math.floor((it.lineTotal * (sm.ratePct / 100)) / 10) * 10;
-      var itemNhis = Math.max(0, it.lineTotal - itemCopay);
+    while (detailRows.length < 5) {
+      detailRows.push(['', '', '', '', '', '', '', '']);
+    }
+    var detailRowsHtml = detailRows.map(function (r) {
+      var hasAny = Boolean(r[0]);
       return '<tr>' +
-        '<td style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:800;">' + _esc(it.svcType) + '</td>' +
-        '<td style="border:1px solid #0F172A;padding:4px;">' + _esc(it.label) + ' (' + _esc(it.start) + '~' + _esc(it.end) + ')</td>' +
-        '<td style="border:1px solid #0F172A;padding:4px;text-align:right;">' + _won(it.fee) + '</td>' +
-        '<td style="border:1px solid #0F172A;padding:4px;text-align:center;">약 ' + it.estVisits + '회</td>' +
-        '<td style="border:1px solid #0F172A;padding:4px;text-align:right;">' + _won(it.lineTotal) + '</td>' +
-        '<td style="border:1px solid #0F172A;padding:4px;text-align:right;">' + _won(itemNhis) + '</td>' +
-        '<td style="border:1px solid #0F172A;padding:4px;text-align:right;font-weight:800;">' + _won(itemCopay) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;' + (hasAny ? 'font-weight:700;' : '') + '">' + _esc(r[0]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + _esc(r[1]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 4px;">' + _esc(r[2]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 4px;">' + _esc(r[3]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 4px;">' + _esc(r[4]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + _esc(r[5]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + _esc(r[6]) + '</td>' +
+        '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">' + _esc(r[7]) + '</td>' +
         '</tr>';
     }).join('');
 
-    var planSignTable =
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:9.8px;margin-top:5px;">' +
-      '<colgroup><col style="width:25%;"><col style="width:25%;"><col style="width:25%;"><col style="width:25%;"></colgroup>' +
+    var tdLbl = 'border:1px solid #0F172A;padding:4px 5px;background:#FFF;font-size:9.3px;';
+    var tdVal = 'border:1px solid #0F172A;padding:4px 6px;background:#FFF;font-size:9.5px;';
+    var thSide = 'border:1px solid #0F172A;padding:4px 3px;background:#FFF;text-align:center;font-size:9.3px;font-weight:700;line-height:1.3;';
+
+    return '<div class="off-standalone-doc hc-a4-sheet" style="width:794px;min-height:1123px;padding:30px 36px 24px;box-sizing:border-box;background:#FFF;color:#0F172A;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;">' +
+      '<div>' +
+      '<div style="font-size:9.5px;color:#0F172A;margin-bottom:6px;">■ 노인장기요양보험법 시행규칙 [별지 제11호의3서식] <span style="color:#2563EB;font-weight:700;">&lt;개정 2021. 6. 30.&gt;</span></div>' +
+      '<h2 style="text-align:center;font-size:17px;font-weight:900;margin:2px 0 8px;color:#0F172A;letter-spacing:0.3px;">장기요양급여 제공 계획서(방문요양, 방문목욕, 방문간호)</h2>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;font-size:8.8px;color:#334155;margin-bottom:2px;">' +
+      '<span>※ 뒤쪽의 작성방법 및 유의사항을 읽고 작성하시기 바라며, 색상이 어두운 란은 적지 않습니다.</span>' +
+      '<span>(앞쪽)</span>' +
+      '</div>' +
+
+      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;border-top:1.6px solid #0F172A;border-bottom:1.6px solid #0F172A;">' +
+      '<colgroup><col style="width:13%;"><col style="width:37%;"><col style="width:13%;"><col style="width:37%;"></colgroup>' +
+      '<tr style="background:#C5C9CE;">' +
+      '<td style="border:1px solid #0F172A;padding:4px 5px;font-size:9.3px;">접수번호</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 5px;"></td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 5px;font-size:9.3px;">접수일</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 5px;"></td>' +
+      '</tr>' +
+      '</table>' +
+
+      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:4px;">' +
+      '<colgroup><col style="width:10%;"><col style="width:17%;"><col style="width:28%;"><col style="width:19%;"><col style="width:26%;"></colgroup>' +
       '<tr>' +
-      '<th style="background:#F1F5F9;border:1px solid #0F172A;padding:4px;">작성자 (사회복지사)</th>' +
-      '<th style="background:#F1F5F9;border:1px solid #0F172A;padding:4px;">장기요양기관장 (직인)</th>' +
-      '<th style="background:#F1F5F9;border:1px solid #0F172A;padding:4px;">수급자 (이용자)</th>' +
-      '<th style="background:#F1F5F9;border:1px solid #0F172A;padding:4px;">보호자 (관계: ' + _esc(c['수급자와의 관계'] || '가족') + ')</th>' +
+      '<td rowspan="4" style="' + thSide + '">①수급자</td>' +
+      '<td style="' + tdLbl + '">수급자 성명</td>' +
+      '<td style="' + tdVal + '"><b>' + _esc(pt.nm) + '</b></td>' +
+      '<td style="' + tdLbl + '">생년월일</td>' +
+      '<td style="' + tdVal + '">' + _esc(c['수급자생년월일'] || '') + '</td>' +
       '</tr>' +
       '<tr>' +
-      '<td style="height:44px;border:1px solid #0F172A;text-align:center;vertical-align:middle;padding:2px;">' + pt.swSign + '<div style="font-size:8.8px;color:#334155;">' + _esc(pt.swNm) + '</div></td>' +
-      '<td style="height:44px;border:1px solid #0F172A;text-align:center;vertical-align:middle;padding:2px;">' + pt.dirSign + '<div style="font-size:8.8px;color:#334155;">' + _esc(pt.ag.ceo || pt.ag.name) + '</div></td>' +
-      '<td style="height:44px;border:1px solid #0F172A;text-align:center;vertical-align:middle;padding:2px;">' + pt.pSign + '<div style="font-size:8.8px;color:#334155;">' + _esc(pt.nm) + '</div></td>' +
-      '<td style="height:44px;border:1px solid #0F172A;text-align:center;vertical-align:middle;padding:2px;">' + pt.gSign + '<div style="font-size:8.8px;color:#334155;">' + _esc(pt.gNm) + '</div></td>' +
-      '</tr></table>';
+      '<td style="' + tdLbl + '">전화번호(휴대전화번호)</td>' +
+      '<td colspan="3" style="' + tdVal + '">' + _esc(c['수급자 연락처'] || '') + '</td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="' + tdLbl + '">장기요양등급</td>' +
+      '<td style="' + tdVal + '">' + _esc(sm.grade) + '</td>' +
+      '<td style="' + tdLbl + '">장기요양인정번호</td>' +
+      '<td style="' + tdVal + '"><b>' + _esc(pt.cert) + '</b></td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="' + tdLbl + '">장기요양<br>인정유효기간</td>' +
+      '<td style="' + tdVal + '">' + _esc(c['인정유효기간 시작'] || '') + (c['인정유효기간 시작'] || c['인정유효기간 종료'] ? ' ~ ' : '') + _esc(c['인정유효기간 종료'] || '') + '</td>' +
+      '<td style="' + tdLbl + '">개인별장기요양이<br>용계획서 번호</td>' +
+      '<td style="' + tdVal + '">' + _esc(c['개인별장기요양이용계획서번호'] || '') + '</td>' +
+      '</tr>' +
 
-    return _a4PageWrap(
-      '<div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#334155;margin-bottom:4px;">' +
-      '<span>■ 국민건강보험공단 장기요양급여 제공계획서 (표준서식 · 기관평가 15)</span>' +
-      '<span>작성구분: <b>' + chk(isFirst) + ' 최초</b> &nbsp;' + chk(isChange) + ' 변경 &nbsp;' + chk(isRegular) + ' 정기(재작성)</span>' +
-      '</div>' +
-      '<div style="text-align:center;border-bottom:2px double #0F172A;padding-bottom:6px;margin-bottom:7px;">' +
-      '<h2 style="font-size:17px;font-weight:900;margin:0;letter-spacing:3px;color:#0F172A;">장기요양급여 제공계획서</h2>' +
-      '<div style="font-size:9.8px;margin-top:4px;color:#1E293B;font-weight:700;">' +
-      '급여종류: ' + chk(hasCare && !hasFam) + ' 방문요양 &nbsp;&nbsp;' + chk(hasFam) + ' 가족요양 &nbsp;&nbsp;' + chk(hasBath) + ' 방문목욕 &nbsp;&nbsp;' + chk(hasNurse) + ' 방문간호 &nbsp;&nbsp;' + chk(hasCog) + ' 인지활동' +
-      '</div>' +
-      '</div>' +
+      '<tr>' +
+      '<td rowspan="2" style="' + thSide + '">②동의자</td>' +
+      '<td style="' + tdLbl + '">성명</td>' +
+      '<td style="' + tdVal + '"><b>' + _esc(pt.gNm) + '</b></td>' +
+      '<td style="' + tdLbl + '">수급자와의 관계</td>' +
+      '<td style="' + tdVal + '">' + _esc(c['수급자와의 관계'] || '가족') + '</td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="' + tdLbl + '">전화번호(휴대전화번호)</td>' +
+      '<td style="' + tdVal + '">' + _esc(c['보호자 연락처'] || '') + '</td>' +
+      '<td style="' + tdLbl + '">동의일</td>' +
+      '<td style="' + tdVal + '">' + _esc(consentDateDisp) + '</td>' +
+      '</tr>' +
 
-      '<div style="font-size:10.5px;font-weight:900;margin-bottom:3px;">1. 수급자 및 장기요양기관 기본정보</div>' +
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:6px;font-size:9.6px;">' +
-      '<colgroup><col style="width:16%;"><col style="width:34%;"><col style="width:16%;"><col style="width:34%;"></colgroup>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">수급자 성명</th><td style="border:1px solid #0F172A;padding:3.5px;"><b>' + _esc(pt.nm) + '</b> (' + _esc(c['수급자생년월일'] || '-') + ')</td><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">장기요양인정번호</th><td style="border:1px solid #0F172A;padding:3.5px;"><b>' + _esc(pt.cert) + '</b> (' + _esc(sm.grade) + ')</td></tr>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">인정유효기간</th><td style="border:1px solid #0F172A;padding:3.5px;">' + _esc(c['인정유효기간 시작'] || '-') + ' ~ ' + _esc(c['인정유효기간 종료'] || '-') + '</td><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">본인부담·한도액</th><td style="border:1px solid #0F172A;padding:3.5px;"><b>' + _esc(copayKind) + '</b> · 월한도 <b>' + _won(sm.limitAmt) + '</b></td></tr>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">수급자 주소·연락</th><td colspan="3" style="border:1px solid #0F172A;padding:3.5px;">' + _esc(c['수급자 주소'] || '-') + ' (' + _esc(c['수급자 연락처'] || '-') + ')</td></tr>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">보호자(대리인)</th><td style="border:1px solid #0F172A;padding:3.5px;"><b>' + _esc(pt.gNm) + '</b> (' + _esc(c['수급자와의 관계'] || '가족') + ' · ' + _esc(c['보호자 연락처'] || '-') + ')</td><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">제공기관·작성자</th><td style="border:1px solid #0F172A;padding:3.5px;"><b>' + _esc(pt.ag.name) + '</b> (' + _esc(pt.ag.code) + ') · ' + _esc(pt.swNm) + '</td></tr>' +
+      '<tr>' +
+      '<td style="' + thSide + '">③장기<br>요양기관</td>' +
+      '<td style="' + tdLbl + '">장기요양기관명</td>' +
+      '<td style="' + tdVal + '"><b>' + _esc(pt.ag.name) + '</b></td>' +
+      '<td style="' + tdLbl + '">장기요양기관기호</td>' +
+      '<td style="' + tdVal + '">' + _esc(pt.ag.code) + '</td>' +
+      '</tr>' +
       '</table>' +
 
-      '<div style="font-size:10.5px;font-weight:900;margin-bottom:3px;">2. 급여제공 기간 · 욕구사정 요약 및 급여목표</div>' +
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:6px;font-size:9.5px;">' +
-      '<colgroup><col style="width:18%;"><col style="width:32%;"><col style="width:18%;"><col style="width:32%;"></colgroup>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">계획 적용기간</th><td style="border:1px solid #0F172A;padding:3.5px;"><b>' + _esc(pt.stDt) + ' ~ ' + _esc(pt.edDt) + '</b></td><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">수립일 / 재평가일</th><td style="border:1px solid #0F172A;padding:3.5px;">' + _esc(pt.stDt) + ' / ' + _esc(nextEvalDt || '-') + '</td></tr>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">욕구사정 요약</th><td colspan="3" style="border:1px solid #0F172A;padding:3.5px;">' + _esc(sm.needsText) + '</td></tr>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">단기 급여목표</th><td colspan="3" style="border:1px solid #0F172A;padding:3.5px;">규칙적 방문을 통한 개인위생·영양·복약 지원, 낙상·욕창 예방 및 신체·정서 안정 유지</td></tr>' +
-      '<tr><th style="background:#F1F5F9;border:1px solid #0F172A;padding:3.5px;">장기 급여목표</th><td colspan="3" style="border:1px solid #0F172A;padding:3.5px;">잔존 신체·인지기능 유지 및 가정 내 자립생활 지속 지원 (가족 부양부담 경감)</td></tr>' +
+      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:-1px;font-size:9px;">' +
+      '<colgroup><col style="width:10%;"><col style="width:11%;"><col style="width:13%;"><col style="width:22%;"><col style="width:22%;"><col style="width:11%;"><col style="width:11%;"></colgroup>' +
+      '<tr>' +
+      '<td rowspan="4" style="' + thSide + '">④<br>급여제공<br>계획<br>작성</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">장기요양급여<br>종류</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">장기요양급여<br>계약일</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">장기요양급여<br>계약기간</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">장기요양급여<br>제공 계획서<br>적용기간</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">작성일</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">통보일</td>' +
+      '</tr>' +
+      sec4Row('방문요양', hasCare) +
+      sec4Row('방문목욕', hasBath) +
+      sec4Row('방문간호', hasNurse) +
       '</table>' +
 
-      '<div style="font-size:10.5px;font-weight:900;margin-bottom:3px;">3. 장기요양급여 세부 제공계획</div>' +
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:6px;font-size:9.3px;">' +
-      '<colgroup><col style="width:12%;"><col style="width:18%;"><col style="width:54%;"><col style="width:16%;"></colgroup>' +
-      '<thead><tr style="background:#EFF6FF;"><th style="border:1px solid #0F172A;padding:3.5px;">급여종류</th><th style="border:1px solid #0F172A;padding:3.5px;">급여 영역</th><th style="border:1px solid #0F172A;padding:3.5px;">구체적 급여제공 내용 및 유의사항</th><th style="border:1px solid #0F172A;padding:3.5px;">제공빈도·시간</th></tr></thead>' +
-      '<tbody>' + domainRows + '</tbody>' +
+      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:6px;font-size:8.9px;">' +
+      '<colgroup><col style="width:10%;"><col style="width:12%;"><col style="width:13%;"><col style="width:14%;"><col style="width:22%;"><col style="width:8%;"><col style="width:8%;"><col style="width:13%;"></colgroup>' +
+      '<tr><td colspan="8" style="border:1px solid #0F172A;padding:4px;text-align:center;font-weight:700;font-size:9.5px;">⑤급여제공계획 내용</td></tr>' +
+      '<tr>' +
+      '<td rowspan="3" style="border:1px solid #0F172A;padding:4px;text-align:center;">목표</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">방문요양</td>' +
+      '<td colspan="6" style="border:1px solid #0F172A;padding:4px 6px;">' + (hasCare ? '수급자의 잔존 신체·인지기능을 유지·증진하고 안전하고 쾌적한 재가생활을 지속할 수 있도록 지원한다.' : '') + '</td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">방문목욕</td>' +
+      '<td colspan="6" style="border:1px solid #0F172A;padding:4px 6px;">' + (hasBath ? '안전한 전신 목욕을 통해 피부 청결을 유지하고 욕창 및 감염을 예방하며 심리적 안정을 도모한다.' : '') + '</td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="border:1px solid #0F172A;padding:4px 3px;text-align:center;">방문간호</td>' +
+      '<td colspan="6" style="border:1px solid #0F172A;padding:4px 6px;">' + (hasNurse ? '방문간호지시서에 따른 정기적 건강관리 및 처치로 만성질환 악화를 예방하고 건강상태를 안정화한다.' : '') + '</td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">급여종류</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">장기요양<br>필요영역</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">장기요양<br>세부목표</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">장기요양<br>필요내용</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">세부 제공내용</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">횟수</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">시간</td>' +
+      '<td style="border:1px solid #0F172A;padding:4px 2px;text-align:center;">작성자</td>' +
+      '</tr>' +
+      detailRowsHtml +
       '</table>' +
 
-      '<div style="font-size:10.5px;font-weight:900;margin-bottom:3px;">4. 주간 요일별 급여제공 일정표</div>' +
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:6px;font-size:9px;text-align:center;">' +
-      '<colgroup><col style="width:14.28%;"><col style="width:14.28%;"><col style="width:14.28%;"><col style="width:14.28%;"><col style="width:14.28%;"><col style="width:14.28%;"><col style="width:14.32%;"></colgroup>' +
-      '<thead><tr style="background:#F1F5F9;"><th style="border:1px solid #0F172A;padding:3px;">월</th><th style="border:1px solid #0F172A;padding:3px;">화</th><th style="border:1px solid #0F172A;padding:3px;">수</th><th style="border:1px solid #0F172A;padding:3px;">목</th><th style="border:1px solid #0F172A;padding:3px;">금</th><th style="border:1px solid #0F172A;padding:3px;color:#1D4ED8;">토</th><th style="border:1px solid #0F172A;padding:3px;color:#DC2626;">일</th></tr></thead>' +
-      '<tbody><tr>' +
-      ['월', '화', '수', '목', '금', '토', '일'].map(function (d) {
-        var cell = weekMap[d].length ? weekMap[d].join('<hr style="border:none;border-top:1px dashed #CBD5E1;margin:2px 0;">') : '<span style="color:#94A3B8;">-</span>';
-        return '<td style="border:1px solid #0F172A;padding:3.5px;vertical-align:top;">' + cell + '</td>';
-      }).join('') +
-      '</tr></tbody></table>' +
+      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-top:6px;font-size:9.3px;">' +
+      '<colgroup><col style="width:14%;"><col style="width:86%;"></colgroup>' +
+      '<tr>' +
+      '<td style="border:1px solid #0F172A;padding:8px 4px;text-align:center;">종합의견</td>' +
+      '<td style="border:1px solid #0F172A;padding:6px 8px;vertical-align:top;">' +
+      '<div style="min-height:36px;line-height:1.45;">' + _esc(sm.needsText) + ' (' + _esc(c['제공 서비스명, 요일, 시간'] || sm.svcTypes.join(', ')) + ')</div>' +
+      '<div style="text-align:right;margin-top:6px;font-size:9.3px;">총괄 확인자 &nbsp; <b>' + writerLabel + '</b></div>' +
+      '</td>' +
+      '</tr>' +
+      '</table>' +
 
-      '<div style="font-size:10.5px;font-weight:900;margin-bottom:3px;">5. 월 급여비용 및 본인부담금 산정 내역 (10원 미만 절사)</div>' +
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:6px;font-size:9.2px;">' +
-      '<colgroup><col style="width:12%;"><col style="width:27%;"><col style="width:13%;"><col style="width:10%;"><col style="width:13%;"><col style="width:13%;"><col style="width:12%;"></colgroup>' +
-      '<thead><tr style="background:#EFF6FF;"><th style="border:1px solid #0F172A;padding:3px;">급여종류</th><th style="border:1px solid #0F172A;padding:3px;">수가기준·시간</th><th style="border:1px solid #0F172A;padding:3px;">1회 수가</th><th style="border:1px solid #0F172A;padding:3px;">월 횟수</th><th style="border:1px solid #0F172A;padding:3px;">월 총비용</th><th style="border:1px solid #0F172A;padding:3px;">공단부담</th><th style="border:1px solid #0F172A;padding:3px;">본인부담</th></tr></thead>' +
-      '<tbody>' + costRows +
-      '<tr style="background:#F8FAFC;font-weight:900;"><td colspan="4" style="border:1px solid #0F172A;padding:3.5px;">월 한도액: ' + _won(sm.limitAmt) + ' · 적용 본인부담률: ' + _esc(cpRate) + (sm.excessAmt > 0 ? ' · <span style="color:#DC2626;">한도초과 ' + _won(sm.excessAmt) + '</span>' : ' (한도 내)') + '</td><td style="border:1px solid #0F172A;padding:3.5px;text-align:right;">' + _won(sm.totalGross) + '</td><td style="border:1px solid #0F172A;padding:3.5px;text-align:right;">' + _won(sm.nhisPay) + '</td><td style="border:1px solid #0F172A;padding:3.5px;text-align:right;color:#1E3A8A;">' + _won(sm.totalCopay) + '</td></tr>' +
-      '</tbody></table>' +
+      '<div style="margin-top:12px;font-size:9.8px;line-height:1.55;">' +
+      '「노인장기요양보험법」 제27조 및 같은 법 시행령 제13조, 같은 법 시행규칙 제21조의2에 따라 수급자의 장기요양급여 제공 계획서 내용을 국민건강보험공단에 통보합니다.' +
+      '</div>' +
+      '<div style="text-align:center;font-size:10.5px;margin:12px 0 14px;letter-spacing:1px;"><b>' + _esc(signedDateKo) + '</b></div>' +
 
-      '<div style="font-size:9px;line-height:1.4;border:1px solid #CBD5E1;background:#F8FAFC;padding:5px 7px;">' +
-      '<b>6. 특이사항 및 안전·응급 안내:</b> 서비스 중 응급상황 발생 시 즉시 보호자 연락 및 119 이송 조치를 우선 시행하며, 일정 변경·취소 시 최소 1일 전 기관에 통지합니다. 실제 월 급여비용 및 본인부담금은 당월 공단 일정 및 실제 제공내역(RFID) 기준으로 최종 정산됩니다.' +
-      '</div>' +
+      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10px;margin-bottom:14px;">' +
+      '<colgroup><col style="width:36%;"><col style="width:28%;"><col style="width:22%;"><col style="width:14%;"></colgroup>' +
+      '<tr>' +
+      '<td></td>' +
+      '<td style="padding:3px 4px;vertical-align:middle;">장기요양기관의 장(대표자)</td>' +
+      '<td style="padding:2px 4px;text-align:center;vertical-align:middle;height:38px;">' + pt.dirSign + '</td>' +
+      '<td style="padding:3px 4px;text-align:right;vertical-align:middle;color:#475569;font-size:9.3px;">(서명 또는 인)</td>' +
+      '</tr>' +
+      '<tr>' +
+      '<td></td>' +
+      '<td style="padding:3px 4px;vertical-align:middle;">동의자</td>' +
+      '<td style="padding:2px 4px;text-align:center;vertical-align:middle;height:38px;">' + pt.gSign + '</td>' +
+      '<td style="padding:3px 4px;text-align:right;vertical-align:middle;color:#475569;font-size:9.3px;">(서명 또는 인)</td>' +
+      '</tr>' +
+      '</table>' +
+
+      '<div style="font-size:12.5px;font-weight:900;color:#0F172A;margin-bottom:10px;">국민건강보험공단 이사장 <span style="font-weight:400;font-size:11px;">귀하</span></div>' +
       '</div>' +
 
-      '<div>' +
-      '<div style="font-size:9.5px;line-height:1.45;text-align:center;font-weight:800;margin:4px 0;">' +
-      '위와 같이 장기요양급여 제공계획을 수립하여 수급자(또는 보호자)에게 급여의 종류·내용·횟수·시간 및 본인부담금 산정 내역을 충분히 설명하였으며, 수급자(또는 보호자)는 이에 동의합니다.<br>' +
-      '작성 · 설명일자: <b>' + _esc(signedDateDisp) + '</b>' +
-      '</div>' +
-      planSignTable +
-      '</div>'
-    );
+      '<div style="border-top:2px solid #475569;padding-top:4px;text-align:right;font-size:8.8px;color:#334155;">210mm×297mm[백상지 80g/㎡]</div>' +
+      '</div>';
   };
 
   // 3. 입소·이용 시 필수 제공 동의서 3종 정식 서식
