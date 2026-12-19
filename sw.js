@@ -1,9 +1,9 @@
-// L1 장기요양 통합앱 PWA Service Worker (v75 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push | build: 2026-12-18-1620)
+// L1 장기요양 통합앱 PWA Service Worker (v75 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push | build: 2026-12-19-1356)
 const SHELL_CACHE = 'l1-shell-v75';
 const SHELL_PATHS = new Set([
   '/', '/care_app.html', '/mobile_app.html', '/erp.html',
   '/payroll_workstation.html', '/admin_dashboard.html', '/super_admin.html',
-  '/doc_view.html', '/l1_narrative_engine.js', '/l1_doc_scanner.js',
+  '/doc_view.html', '/l1_narrative_engine.js', '/l1_doc_scanner.js', '/hc_official_docs.js',
   '/manifest.json', '/l1_erp_app.ico', '/happycare_app.ico',
 ]);
 self.addEventListener('install', (e) => { self.skipWaiting(); });
