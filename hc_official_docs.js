@@ -157,6 +157,122 @@
   }
   window._hcCalcClientPlanSummary = _hcCalcClientPlanSummary;
 
+  // 역할별 서명 엄격 매칭: 본인 서명만 표시하고, 다른 역할(복지사·대표자 등)의 서명이 섞이면 버린다
+  function _isImgSig(v) { return Boolean(v && String(v).indexOf('data:image') === 0); }
+  function _savedSigExact(name) {
+    var nm = String(name || '').trim();
+    if (!nm || nm === '-' || typeof getSavedSignature !== 'function') return '';
+    try { var s = getSavedSignature(nm); return _isImgSig(s) ? s : ''; } catch (e) { return ''; }
+  }
+  function _pickRoleSig(candidates, ownName, foreignSigs) {
+    var list = (candidates || []).filter(_isImgSig);
+    var saved = _savedSigExact(ownName);
+    if (saved) list.push(saved);
+    for (var i = 0; i < list.length; i++) {
+      if (foreignSigs.indexOf(list[i]) < 0) return list[i];
+    }
+    return '';
+  }
+  function _sigOnlyHtml(src, name) {
+    if (!src) return '<span style="font-size:9px;color:#94A3B8;">(미서명)</span>';
+    return '<img src="' + src + '" alt="' + _esc(name || '') + ' 서명" style="height:30px;max-width:110px;object-fit:contain;display:block;margin:0 auto;">';
+  }
+  function _hcEnsureSignBankLoaded(onReady) {
+    try {
+      var ag = (typeof APP !== 'undefined' && APP && APP.agency) ? String(APP.agency).trim() : '';
+      if (!ag) return false;
+      var curRows = (APP.data && Array.isArray(APP.data.signBankRows)) ? APP.data.signBankRows : [];
+      if (window._hcSignBankLoadedAg === ag && curRows.length > 0) return false;
+      if (curRows.length > 0 && window._hcSignBankLoadedAg === ag) return false;
+      if (window._hcSignBankLoadingPromise && window._hcSignBankLoadingAg === ag) {
+        if (typeof onReady === 'function') window._hcSignBankLoadingPromise.then(function () { onReady(); }).catch(function () {});
+        return true;
+      }
+      window._hcSignBankLoadingAg = ag;
+      var loader = (typeof erpGetTable === 'function')
+        ? erpGetTable('서명보관함', ag).catch(function () { return []; })
+        : fetch('/api/erp/table?agency=' + encodeURIComponent(ag) + '&table=' + encodeURIComponent('서명보관함'))
+            .then(function (r) { return r.json(); })
+            .then(function (d) { return Array.isArray(d) ? d : ((d && (d.rows || d.items || d.data)) || []); })
+            .catch(function () { return []; });
+      window._hcSignBankLoadingPromise = Promise.resolve(loader).then(function (rows) {
+        if (Array.isArray(rows) && rows.length && typeof APP !== 'undefined' && APP && APP.data) {
+          APP.data.signBankRows = rows;
+          window._hcSignBankLoadedAg = ag;
+        }
+        window._hcSignBankLoadingPromise = null;
+        if (typeof onReady === 'function') onReady();
+      }).catch(function () {
+        window._hcSignBankLoadingPromise = null;
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  window._hcEnsureSignBankLoaded = _hcEnsureSignBankLoaded;
+
+  function _findBankSig(pred) {
+    try {
+      var rows = (typeof APP !== 'undefined' && APP && APP.data && Array.isArray(APP.data.signBankRows)) ? APP.data.signBankRows : [];
+      var raster = '';
+      var fallback = '';
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        if (!r || !_isImgSig(r.signSvg) || !pred(r)) continue;
+        var isRast = String(r.signSvg).indexOf('data:image/png') === 0 || String(r.signSvg).indexOf('data:image/jpeg') === 0;
+        if (isRast) { raster = r.signSvg; break; }
+        if (!fallback) fallback = r.signSvg;
+      }
+      return raster || fallback;
+    } catch (e) {
+      return '';
+    }
+  }
+  function _roleSigs(c, docKind, nm, gNm, swNm, ceoNm, cert) {
+    var isPlan = docKind === 'CAREPLAN';
+    var cleanSw = String(swNm || '').replace(/^사회복지사\s*/, '').trim();
+    var bankSw = cleanSw ? _findBankSig(function (r) {
+      var cat = String(r.category || '');
+      var role = String(r.role || '');
+      return String(r.name || '').trim() === cleanSw && cat !== '수급자' && cat !== '보호자' && role !== '수급자' && role.indexOf('보호자') < 0;
+    }) : '';
+    var swSrc = _pickRoleSig((isPlan ? [c.carePlanSwSignSvg, c.swSignSvg] : [c.swSignSvg]).concat(bankSw ? [bankSw] : []), cleanSw || swNm, []);
+
+    var bankDir = _findBankSig(function (r) {
+      var rnm = String(r.name || '').trim();
+      var cat = String(r.category || '');
+      var role = String(r.role || '');
+      return (ceoNm && rnm === ceoNm) || cat === '기관' || role === '기관직인' || rnm === '기관직인' || rnm === '대표자' || rnm === '시설장' || rnm === '센터장';
+    });
+    var dirSrc = _pickRoleSig([c.directorSignSvg].concat(bankDir ? [bankDir] : []), ceoNm || '기관직인', swSrc ? [swSrc] : []);
+    if (!dirSrc && bankDir) dirSrc = bankDir;
+
+    var staff = [swSrc, dirSrc].filter(Boolean);
+    var bankPt = _findBankSig(function (r) {
+      var cat = String(r.category || '');
+      var role = String(r.role || '');
+      if (cat !== '수급자' && role !== '수급자') return false;
+      if (cert && cert !== '-' && String(r.patientId || '').trim() === String(cert).trim()) return true;
+      return Boolean(nm && String(r.name || '').trim() === String(nm).trim());
+    });
+    var pSrc = _pickRoleSig((isPlan ? [c.carePlanPatientSignSvg, c.patientSignSvg] : [c.patientSignSvg]).concat(bankPt ? [bankPt] : []), nm, staff);
+
+    var bankGd = _findBankSig(function (r) {
+      var cat = String(r.category || '');
+      var role = String(r.role || '');
+      if (cat !== '보호자' && role.indexOf('보호자') < 0) return false;
+      if (gNm && String(r.name || '').trim() === String(gNm).trim()) return true;
+      if (cert && cert !== '-' && String(r.patientId || '').trim() === String(cert).trim()) return true;
+      return Boolean(nm && String(r.patientName || '').trim() === String(nm).trim());
+    });
+    var gSrc = (gNm && gNm !== nm)
+      ? _pickRoleSig((isPlan ? [c.carePlanGuardianSignSvg, c.guardianSignSvg] : [c.guardianSignSvg]).concat(bankGd ? [bankGd] : []), gNm, staff.concat(pSrc ? [pSrc] : []))
+      : pSrc;
+    if (!gSrc && bankGd && staff.indexOf(bankGd) < 0) gSrc = bankGd;
+    return { p: pSrc, g: gSrc, sw: swSrc, dir: dirSrc };
+  }
+
   function _partyInfo(c, docKind) {
     var ag = _agMeta();
     var nm = c['수급자성명'] || '수급자';
@@ -165,14 +281,12 @@
     var swNm = c['담당자'] || ((typeof APP !== 'undefined' && APP && APP.userName) || '') || '담당 사회복지사';
     var stDt = c['서비스 개시일'] || _today();
     var edDt = c['계약종료일'] || (String(stDt || _today()).slice(0, 4) + '-12-31');
-    var pSvg = docKind === 'CAREPLAN' ? (c.carePlanPatientSignSvg || c.patientSignSvg) : c.patientSignSvg;
-    var gSvg = docKind === 'CAREPLAN' ? (c.carePlanGuardianSignSvg || c.guardianSignSvg || c.carePlanPatientSignSvg || c.patientSignSvg) : (c.guardianSignSvg || c.patientSignSvg);
-    var swSvg = docKind === 'CAREPLAN' ? (c.carePlanSwSignSvg || c.swSignSvg) : c.swSignSvg;
-    var pSign = _signImg(pSvg, nm, { fallbackNames: [cert, gNm] });
-    var gSign = _signImg(gSvg, gNm, { fallbackNames: [nm, cert, gNm] });
-    var swSign = _signImg(swSvg, swNm);
-    var dirSign = _signImg(c.directorSignSvg, ag.ceo || '대표자', { fallbackNames: [ag.ceo, '대표자', '시설장', '기관직인'] });
-    return { ag: ag, nm: nm, gNm: gNm, cert: cert, swNm: swNm, stDt: stDt, edDt: edDt, pSign: pSign, gSign: gSign, swSign: swSign, dirSign: dirSign };
+    var sg = _roleSigs(c, docKind, nm, gNm, swNm, ag.ceo, cert);
+    var pSign = _sigOnlyHtml(sg.p, nm);
+    var gSign = _sigOnlyHtml(sg.g, gNm);
+    var swSign = _sigOnlyHtml(sg.sw, swNm);
+    var dirSign = _sigOnlyHtml(sg.dir, ag.ceo || '대표자');
+    return { ag: ag, nm: nm, gNm: gNm, cert: cert, swNm: swNm, stDt: stDt, edDt: edDt, pSign: pSign, gSign: gSign, swSign: swSign, dirSign: dirSign, sigSrc: sg };
   }
 
   function _a4PageWrap(innerHtml) {
@@ -474,31 +588,44 @@
       '<td style="border:1px solid #0F172A;padding:8px 4px;text-align:center;">종합의견</td>' +
       '<td style="border:1px solid #0F172A;padding:6px 8px;vertical-align:top;">' +
       '<div style="min-height:36px;line-height:1.45;">' + _esc(sm.needsText) + ' (' + _esc(c['제공 서비스명, 요일, 시간'] || sm.svcTypes.join(', ')) + ')</div>' +
-      '<div style="text-align:right;margin-top:6px;font-size:9.3px;">총괄 확인자 &nbsp; <b>' + writerLabel + '</b></div>' +
+      '<div style="text-align:right;margin-top:6px;font-size:9.3px;display:flex;justify-content:flex-end;align-items:center;gap:14px;">' +
+      '<span>총괄확인자</span>' +
+      '<b style="min-width:64px;text-align:center;">' + _esc(pt.swNm) + '</b>' +
+      '<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:74px;height:30px;color:#475569;">(서명 또는 인)' +
+      (pt.swSign.indexOf('<img') >= 0 ? '<span style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);">' + pt.swSign + '</span>' : '') +
+      '</span></div>' +
       '</td>' +
       '</tr>' +
       '</table>' +
 
-      '<div style="margin-top:12px;font-size:9.8px;line-height:1.55;">' +
-      '「노인장기요양보험법」 제27조 및 같은 법 시행령 제13조, 같은 법 시행규칙 제21조의2에 따라 수급자의 장기요양급여 제공 계획서 내용을 국민건강보험공단에 통보합니다.' +
-      '</div>' +
-      '<div style="text-align:center;font-size:10.5px;margin:12px 0 14px;letter-spacing:1px;"><b>' + _esc(signedDateKo) + '</b></div>' +
-
-      '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10px;margin-bottom:14px;">' +
-      '<colgroup><col style="width:36%;"><col style="width:28%;"><col style="width:22%;"><col style="width:14%;"></colgroup>' +
-      '<tr>' +
-      '<td></td>' +
-      '<td style="padding:3px 4px;vertical-align:middle;">장기요양기관의 장(대표자)</td>' +
-      '<td style="padding:2px 4px;text-align:center;vertical-align:middle;height:38px;">' + pt.dirSign + '</td>' +
-      '<td style="padding:3px 4px;text-align:right;vertical-align:middle;color:#475569;font-size:9.3px;">(서명 또는 인)</td>' +
-      '</tr>' +
-      '<tr>' +
-      '<td></td>' +
-      '<td style="padding:3px 4px;vertical-align:middle;">동의자</td>' +
-      '<td style="padding:2px 4px;text-align:center;vertical-align:middle;height:38px;">' + pt.gSign + '</td>' +
-      '<td style="padding:3px 4px;text-align:right;vertical-align:middle;color:#475569;font-size:9.3px;">(서명 또는 인)</td>' +
-      '</tr>' +
-      '</table>' +
+      (function () {
+        var hasGuard = Boolean(pt.gNm && pt.gNm !== pt.nm);
+        var consentName = hasGuard ? pt.gNm : pt.nm;
+        var consentSig = hasGuard ? pt.gSign : pt.pSign;
+        var consentRel = hasGuard ? (c['수급자와의 관계'] || '가족') : '본인';
+        var sigOverlay = function (sigHtml) {
+          return '<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:86px;height:36px;color:#475569;font-size:9.3px;">(서명 또는 인)' +
+            (sigHtml && sigHtml.indexOf('<img') >= 0 ? '<span style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);">' + sigHtml + '</span>' : '') +
+            '</span>';
+        };
+        return '<div style="border-top:1px solid #94A3B8;border-bottom:1.5px solid #94A3B8;padding:7px 6px;margin-top:8px;">' +
+          '<div style="text-align:center;font-size:10px;font-weight:800;margin-bottom:4px;">' + _esc(signedDateKo) + '</div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;">' +
+          '<div style="display:flex;align-items:center;gap:14px;"><span>동의자</span><b>' + _esc(consentName) + '</b></div>' +
+          '<div style="display:flex;align-items:center;gap:10px;"><span>(수급자와의 관계)</span><b>' + _esc(consentRel) + '</b></div>' +
+          '<div>' + sigOverlay(consentSig) + '</div>' +
+          '</div></div>' +
+          '<div style="margin-top:10px;font-size:9.8px;line-height:1.55;">' +
+          '「노인장기요양보험법」 제27조 및 같은 법 시행령 제13조, 같은 법 시행규칙 제21조의2에 따라 수급자의 장기요양급여 제공 계획서 내용을 국민건강보험공단에 통보합니다.' +
+          '</div>' +
+          '<div style="text-align:center;font-size:10.5px;margin:8px 0 8px;letter-spacing:1px;"><b>' + _esc(signedDateKo) + '</b></div>' +
+          '<table style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:10px;margin-bottom:10px;">' +
+          '<tr><td style="width:30%;"></td>' +
+          '<td style="width:32%;padding:3px 4px;vertical-align:middle;">장기요양기관의 장(대표자)</td>' +
+          '<td style="width:18%;padding:3px 4px;text-align:center;vertical-align:middle;font-weight:800;font-size:10.8px;">' + (_esc(pt.ag.ceo) || '') + '</td>' +
+          '<td style="width:20%;text-align:right;vertical-align:middle;">' + sigOverlay(pt.dirSign) + '</td>' +
+          '</tr></table>';
+      })() +
 
       '<div style="font-size:12.5px;font-weight:900;color:#0F172A;margin-bottom:10px;">국민건강보험공단 이사장 <span style="font-weight:400;font-size:11px;">귀하</span></div>' +
       '</div>' +
@@ -618,6 +745,12 @@
     } else if (typeof openModal === 'function') {
       openModal(_getClientDocTitleByTab(nm, tabKey), tabBarHtml + docHtml, footHtml, '880px');
     }
+    _hcEnsureSignBankLoaded(function () {
+      var bg = document.getElementById('m-modal-bg');
+      if (bg && bg.classList.contains('open') && window._hcPreviewClientName === nm) {
+        window.openClientContractFullPreviewModal(nm, window._hcPreviewClientObj, tabKey);
+      }
+    });
   };
   window._hcGetCurPreviewDocHtml = function () {
     return _getClientDocHtmlByTab(window._hcPreviewClientObj || {}, window._hcPreviewClientTab || 'CONTRACT');
@@ -656,6 +789,9 @@
     var pSvg = c.carePlanPatientSignSvg || c.patientSignSvg || '';
     var gSvg = c.carePlanGuardianSignSvg || c.guardianSignSvg || '';
     var swSvg = c.carePlanSwSignSvg || c.swSignSvg || '';
+    var _staffInit = [swSvg, _savedSigExact(swNm), c.directorSignSvg].filter(_isImgSig);
+    if (_staffInit.indexOf(pSvg) >= 0) pSvg = '';
+    if (_staffInit.indexOf(gSvg) >= 0) gSvg = '';
 
     var swHeaderBar = signMode === 'SW'
       ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;margin-bottom:8px;flex-wrap:wrap;">' +
@@ -689,6 +825,12 @@
       initSignCanvas('cp-g-sign', gSvg, gNm);
       if (signMode === 'SW') initSignCanvas('cp-sw-sign', swSvg, swNm);
     }
+    _hcEnsureSignBankLoaded(function () {
+      var bg = document.getElementById('m-modal-bg');
+      if (bg && bg.classList.contains('open') && document.getElementById('cp-p-sign')) {
+        window.openClientCarePlanSignModal(nm, signMode);
+      }
+    });
   };
 
   window.saveClientCarePlanSign = async function (pName, mode) {
@@ -698,9 +840,12 @@
     var nm = c['수급자성명'] || pName || '수급자';
     var gNm = c['보호자 성명'] || nm;
     var swNm = c['담당자'] || ((typeof APP !== 'undefined' && APP && APP.userName) || '') || '담당 사회복지사';
-    var pSg = (typeof getSignDataUrl === 'function') ? getSignDataUrl('cp-p-sign', nm) : '';
-    var gSg = (typeof getSignDataUrl === 'function') ? getSignDataUrl('cp-g-sign', gNm) : '';
+    var pSg = (typeof getSignDataUrl === 'function') ? getSignDataUrl('cp-p-sign') : '';
+    var gSg = (typeof getSignDataUrl === 'function') ? getSignDataUrl('cp-g-sign') : '';
     var swSg = (signMode === 'SW' && typeof getSignDataUrl === 'function') ? getSignDataUrl('cp-sw-sign', swNm) : '';
+    var staffSigs = [swSg, _savedSigExact(swNm), c.carePlanSwSignSvg, c.swSignSvg, c.directorSignSvg].filter(_isImgSig);
+    if (pSg && staffSigs.indexOf(pSg) >= 0) pSg = '';
+    if (gSg && staffSigs.indexOf(gSg) >= 0) gSg = '';
     if (!pSg && !gSg) {
       if (typeof showToast === 'function') showToast('수급자 또는 보호자 서명을 입력해 주세요.');
       return;
@@ -780,6 +925,11 @@
       '</div></div>' +
       '<div class="card" style="padding:8px;">' + _getClientDocHtmlByTab(c, sub) + '</div>';
     if (window._hcOptimizeMobileDocs) window._hcOptimizeMobileDocs(mainEl);
+    _hcEnsureSignBankLoaded(function () {
+      if (typeof APP !== 'undefined' && APP && (APP.tab === 'P_CONTRACT' || APP.tab === 'P_CAREPLAN')) {
+        window.renderPatientContractTab(sub);
+      }
+    });
   };
   window._hcBuildPatientCurTabDoc = function (nm, sub) {
     var c = (typeof getOrCreateClientContractRecord === 'function') ? getOrCreateClientContractRecord(nm) : {};
@@ -872,5 +1022,12 @@
       '<input type="search" class="inp" style="height:36px;" placeholder="수급자·인정번호·담당복지사·서비스 검색" value="' + _esc(window._swCarePlanSearch) + '" oninput="window._swCarePlanSearch=this.value;renderSwCarePlanTab(true);">' +
       '</div>' +
       '<div id="sw-careplan-results">' + resultsHtml + '</div>';
+    if (!onlyResults) {
+      _hcEnsureSignBankLoaded(function () {
+        if (typeof APP !== 'undefined' && APP && APP.tab === 'SW_CAREPLAN') {
+          window.renderSwCarePlanTab();
+        }
+      });
+    }
   };
 })();
