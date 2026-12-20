@@ -177,6 +177,81 @@
     if (!src) return '<span style="font-size:9px;color:#94A3B8;">(미서명)</span>';
     return '<img src="' + src + '" alt="' + _esc(name || '') + ' 서명" style="height:30px;max-width:110px;object-fit:contain;display:block;margin:0 auto;">';
   }
+  function _hcMergeSignRows(rows) {
+    if (!Array.isArray(rows) || !rows.length) return 0;
+    if (typeof APP === 'undefined' || !APP || !APP.data) return 0;
+    if (!Array.isArray(APP.data.signBankRows)) APP.data.signBankRows = [];
+    var added = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var nr = rows[i];
+      if (!nr || !_isImgSig(nr.signSvg)) continue;
+      var idx = APP.data.signBankRows.findIndex(function (x) {
+        return x && String(x.name || '') === String(nr.name || '') && String(x.category || '') === String(nr.category || '');
+      });
+      if (idx >= 0) {
+        if (APP.data.signBankRows[idx].signSvg !== nr.signSvg) {
+          APP.data.signBankRows[idx] = nr;
+          added++;
+        }
+      } else {
+        APP.data.signBankRows.push(nr);
+        added++;
+      }
+    }
+    return added;
+  }
+
+  function _hcFetchClientSigs(c, onReady) {
+    try {
+      var ag = (typeof APP !== 'undefined' && APP && APP.agency) ? String(APP.agency).trim() : '';
+      if (!ag) return false;
+      c = c || {};
+      var ptMeta = _agMeta();
+      var nm = String(c['수급자성명'] || ((typeof APP !== 'undefined' && APP && APP.userName) || '') || '').trim();
+      var cert = String(c['장기요양인정번호'] || c.certNo || '').trim();
+      var gNm = String(c['보호자 성명'] || '').trim();
+      var swNm = String(c['담당자'] || '').replace(/^사회복지사\s*/, '').trim();
+      var ceoNm = String(ptMeta.ceo || '').trim();
+      var key = [ag, nm, cert, gNm, swNm].join('|');
+      window._hcSignLookupDone = window._hcSignLookupDone || {};
+      window._hcSignLookupInFlight = window._hcSignLookupInFlight || {};
+      if (window._hcSignLookupDone[key]) return false;
+      if (window._hcSignLookupInFlight[key]) {
+        if (typeof onReady === 'function') window._hcSignLookupInFlight[key].then(function () { onReady(); }).catch(function () {});
+        return true;
+      }
+      var pin = (typeof getAppAuthPin === 'function') ? getAppAuthPin() : '';
+      var tt = (typeof getAppTenantToken === 'function') ? getAppTenantToken() : '';
+      var hdrs = { 'X-HC-Mobile-App': '1' };
+      if (pin) hdrs['X-HC-Auth'] = pin;
+      if (tt) hdrs['X-HC-Tenant-Token'] = tt;
+      var qs = 'agency=' + encodeURIComponent(ag) +
+        '&patientName=' + encodeURIComponent(nm) +
+        '&patientId=' + encodeURIComponent(cert) +
+        '&guardianName=' + encodeURIComponent(gNm) +
+        '&swName=' + encodeURIComponent(swNm) +
+        '&ceoName=' + encodeURIComponent(ceoNm) +
+        (pin ? '&authKey=' + encodeURIComponent(pin) : '');
+      window._hcSignLookupInFlight[key] = fetch('/api/erp/sign-lookup?' + qs, { headers: hdrs })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          delete window._hcSignLookupInFlight[key];
+          window._hcSignLookupDone[key] = true;
+          if (d && Array.isArray(d.rows) && d.rows.length) {
+            _hcMergeSignRows(d.rows);
+            if (typeof onReady === 'function') onReady();
+          }
+        })
+        .catch(function () {
+          delete window._hcSignLookupInFlight[key];
+        });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  window._hcFetchClientSigs = _hcFetchClientSigs;
+
   function _hcEnsureSignBankLoaded(onReady) {
     try {
       var ag = (typeof APP !== 'undefined' && APP && APP.agency) ? String(APP.agency).trim() : '';
@@ -745,7 +820,7 @@
     } else if (typeof openModal === 'function') {
       openModal(_getClientDocTitleByTab(nm, tabKey), tabBarHtml + docHtml, footHtml, '880px');
     }
-    _hcEnsureSignBankLoaded(function () {
+    _hcFetchClientSigs(c, function () {
       var bg = document.getElementById('m-modal-bg');
       if (bg && bg.classList.contains('open') && window._hcPreviewClientName === nm) {
         window.openClientContractFullPreviewModal(nm, window._hcPreviewClientObj, tabKey);
@@ -825,7 +900,7 @@
       initSignCanvas('cp-g-sign', gSvg, gNm);
       if (signMode === 'SW') initSignCanvas('cp-sw-sign', swSvg, swNm);
     }
-    _hcEnsureSignBankLoaded(function () {
+    _hcFetchClientSigs(c, function () {
       var bg = document.getElementById('m-modal-bg');
       if (bg && bg.classList.contains('open') && document.getElementById('cp-p-sign')) {
         window.openClientCarePlanSignModal(nm, signMode);
@@ -925,7 +1000,7 @@
       '</div></div>' +
       '<div class="card" style="padding:8px;">' + _getClientDocHtmlByTab(c, sub) + '</div>';
     if (window._hcOptimizeMobileDocs) window._hcOptimizeMobileDocs(mainEl);
-    _hcEnsureSignBankLoaded(function () {
+    _hcFetchClientSigs(c, function () {
       if (typeof APP !== 'undefined' && APP && (APP.tab === 'P_CONTRACT' || APP.tab === 'P_CAREPLAN')) {
         window.renderPatientContractTab(sub);
       }
