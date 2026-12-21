@@ -315,6 +315,7 @@ target.classList.add('anim-pop');
 });
 });
 window.HC_APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycby6YDcGdvl0gsGQs24yzsykRA6bYKfIHWnrMQckVojG-n5n3FSE6ypoJ-5fYi626ZtBWw/exec";
+window.HC_CF_CONSULT_URL = "https://l1-erp-patch-server.l1-erp.workers.dev/consult/submit";
 async function flushTelegramBundleClient(tgBundle) {
 if (!tgBundle || !tgBundle.botToken || !Array.isArray(tgBundle.queue) || tgBundle.queue.length === 0) return;
 const tgApiUrl = 'https://api.telegram.org/bot' + tgBundle.botToken + '/sendMessage';
@@ -403,6 +404,32 @@ if (lj && lj.error && lr.status < 500) {
 return { ok: false, error: String(lj.error) };
 }
 } catch (localErr) {}
+}
+if (window.HC_CF_CONSULT_URL) {
+try {
+const cfRes = await fetch(window.HC_CF_CONSULT_URL, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+source: String(item.source || 'homepage_form'),
+category: String(item.category || '수급자'),
+target: String(item.target || 'client'),
+name: String(item.name || ''),
+phone: String(item.phone || ''),
+region: String(item.region || ''),
+service: String(item.service || ''),
+workTime: String(item.workTime || ''),
+note: String(item.note || ''),
+status: String(item.status || '미연락')
+})
+});
+if (cfRes && cfRes.ok) {
+const cfJson = await cfRes.json().catch(() => null);
+if (cfJson && cfJson.ok) {
+return { ok: true, id: cfJson.id || '', category: item.category || '수급자' };
+}
+}
+} catch (cfErr) {}
 }
 if (!window.HC_APPSCRIPT_URL) {
 return { ok: false, error: '관제센터 연동 주소가 설정되지 않았습니다.' };
