@@ -953,31 +953,6 @@ status: '미연락',
 canReadJson: '1',
 _t: String(Date.now())
 });
-let cfSent = false;
-const cfUrl = window.HC_CF_CONSULT_URL || 'https://l1-erp-patch-server.l1-erp.workers.dev/consult/submit';
-try {
-const cfR = await fetch(cfUrl, {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({
-source: 'homepage_consult_board',
-category: isWorker ? '요양보호사' : '수급자',
-target: isWorker ? 'worker' : 'client',
-name: rawName,
-phone: phone,
-region: region,
-service: isWorker ? '' : service,
-workTime: isWorker ? service : '',
-note: fullNote,
-status: '미연락'
-})
-});
-if (cfR && cfR.ok) {
-const cfJ = await cfR.json().catch(() => null);
-if (cfJ && cfJ.ok) cfSent = true;
-}
-} catch (cfErr) {}
-if (!cfSent && appUrl) {
 try {
 const r = await fetch(appUrl + '?' + qs.toString(), { method: 'GET', cache: 'no-store' });
 if (r && r.ok) {
@@ -1009,7 +984,6 @@ headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
 body: qs.toString()
 });
 } catch (err2) {}
-}
 }
 }
 if (statusBox) {
