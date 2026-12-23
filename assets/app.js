@@ -736,7 +736,7 @@ startInteractiveFlow('worker', '요양보호사 구직 등록');
 } else if (t.includes('돌봄') || t.includes('파견') || t.includes('보호자') || t.includes('어르신') || t.includes('방문요양')) {
 startInteractiveFlow('client', '돌봄·요양사 파견 신청');
 } else if (t.includes('카톡') || t.includes('카카오')) {
-appendBotMsg(`<strong>카카오톡 상담 안내</strong><br>아래 링크를 눌러 카카오톡에서도 질문에 답하는 방식으로 간편하게 접수하실 수 있습니다.<br>• <a href="https://pf.kakao.com/_FxevNs/chat" target="_blank" rel="noopener" style="color:#0F6E72;font-weight:800;text-decoration:underline;">카카오톡 상담 열기 ↗</a>`);
+appendBotMsg(`<strong>카카오톡 상담 안내</strong><br>아래 링크를 눌러 카카오톡에서도 질문에 답하는 방식으로 간편하게 접수하실 수 있습니다.<br>• <a href="https://pf.kakao.com/_XQwxmu/chat" target="_blank" rel="noopener" style="color:#0F6E72;font-weight:800;text-decoration:underline;">카카오톡 상담 열기 ↗</a>`);
 } else {
 appendBotMsg(`문의주신 <strong>"${t}"</strong> 내용을 바로 접수해 드릴까요?<br>아래 버튼을 누르시면 양식 복사 없이 질문에 하나씩 답하여 간편하게 접수됩니다.<div class="chat-chips" style="margin-top:8px;"><button type="button" class="chat-chip" onclick="window.__hcAsk('돌봄·요양사 파견 신청 시작')" style="background:#0F6E72;color:#fff;font-weight:700;">돌봄·요양사 파견 신청</button><button type="button" class="chat-chip" onclick="window.__hcAsk('요양보호사 구직 등록 시작')" style="background:#D95B43;color:#fff;font-weight:700;"> 요양보호사 구직 등록</button></div>`);
 }
