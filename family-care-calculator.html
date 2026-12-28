@@ -82,7 +82,8 @@
 </main>
 <script>
 (function(){
-  const UNIT = {"60": 24580, "90": 33120};
+  const _is2027 = Number(new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 4)) >= 2027;
+  const UNIT = _is2027 ? {"60": 26280, "90": 35420} : {"60": 25320, "90": 34120};
   const MAXD = {"60": 20, "90": 31};
   const fmt = n => Math.round(n).toLocaleString("ko-KR") + "원";
   function calc(){

@@ -44,12 +44,12 @@
 <div>
 <label for="grade">장기요양등급</label>
 <select id="grade">
-<option value="1">1등급 (월 한도 약 2,306,400원)</option>
-<option value="2">2등급 (월 한도 약 2,083,400원)</option>
-<option value="3" selected>3등급 (월 한도 약 1,485,700원)</option>
-<option value="4">4등급 (월 한도 약 1,370,600원)</option>
-<option value="5">5등급 (월 한도 약 1,177,000원)</option>
-<option value="6">인지지원등급 (월 한도 약 657,400원)</option>
+<option value="1">1등급 (월 한도 2,512,900원)</option>
+<option value="2">2등급 (월 한도 2,331,200원)</option>
+<option value="3" selected>3등급 (월 한도 1,528,200원)</option>
+<option value="4">4등급 (월 한도 1,409,700원)</option>
+<option value="5">5등급 (월 한도 1,208,900원)</option>
+<option value="6">인지지원등급 (월 한도 676,320원)</option>
 </select>
 </div>
 <div>
@@ -64,14 +64,14 @@
 <div>
 <label for="minutes">1회 방문요양 시간</label>
 <select id="minutes">
-<option value="16940">30분 이상</option>
-<option value="24580">60분 이상</option>
-<option value="33120">90분 이상</option>
-<option value="42160">120분 이상</option>
-<option value="49160">150분 이상</option>
-<option value="55350" selected>180분 이상 (3시간)</option>
-<option value="61550">210분 이상</option>
-<option value="67740">240분 이상 (4시간)</option>
+<option value="17450">30분 이상</option>
+<option value="25320">60분 이상</option>
+<option value="34120">90분 이상</option>
+<option value="43430">120분 이상</option>
+<option value="50640">150분 이상</option>
+<option value="57020" selected>180분 이상 (3시간)</option>
+<option value="63530">210분 이상</option>
+<option value="70080">240분 이상 (4시간)</option>
 </select>
 </div>
 <div>
@@ -106,7 +106,14 @@
 </main>
 <script>
 (function(){
-  const LIMITS = {1:2306400, 2:2083400, 3:1485700, 4:1370600, 5:1177000, 6:657400};
+  const _is2027 = Number(new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 4)) >= 2027;
+  const LIMITS = _is2027
+    ? {1:2891400, 2:2682300, 3:1586300, 4:1462000, 5:1254900, 6:700200}
+    : {1:2512900, 2:2331200, 3:1528200, 4:1409700, 5:1208900, 6:676320};
+  if (_is2027) {
+    const _t27 = {'17450':'18110','25320':'26280','34120':'35420','43430':'45080','50640':'52560','57020':'59190','63530':'65940','70080':'72740'};
+    Array.from(document.getElementById("minutes").options).forEach(o => { if (_t27[o.value]) o.value = _t27[o.value]; });
+  }
   const fmt = n => Math.round(n).toLocaleString("ko-KR") + "원";
   function calc(){
     const g = document.getElementById("grade").value;

@@ -577,12 +577,12 @@ if (bt === 'FREE_UNLIMITED' || bt === 'FREE_TIER') {
 document.getElementById('t-fee').value = '0';
 document.getElementById('t-exp').value = '';
 } else if (bt === 'TRIAL' && !document.getElementById('t-exp').value) {
-const d = new Date(Date.now() + 30 * 86400000);
+const d = new Date(Date.now() + 30 * 86400000 + 9 * 3600000);
 document.getElementById('t-exp').value = d.toISOString().slice(0, 10);
 }
 }
 function applyPreset(kind) {
-const d30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+const d30 = new Date(Date.now() + 30 * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
 if (kind === 'FREE_DIRECT') {
 document.getElementById('t-btype').value = 'FREE_UNLIMITED';
 document.getElementById('t-plan').value = '직영 영구무료';
@@ -654,7 +654,7 @@ document.getElementById('t-login-pw').value = '';
 document.getElementById('t-btype').value = t ? t.billingType : 'TRIAL';
 document.getElementById('t-plan').value = t ? t.planName : '무료체험 30일';
 document.getElementById('t-fee').value = t ? String(t.monthlyFee || 0) : '0';
-document.getElementById('t-exp').value = t ? (t.expiresAt || '') : new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+document.getElementById('t-exp').value = t ? (t.expiresAt || '') : new Date(Date.now() + 30 * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
 document.getElementById('t-grace').value = t ? String(t.graceDays != null ? t.graceDays : 7) : '7';
 document.getElementById('t-exp-action').value = t ? (t.expiredAction || 'READONLY') : 'READONLY';
 document.getElementById('t-max-pts').value = t ? String(t.maxPatients || 0) : '0';

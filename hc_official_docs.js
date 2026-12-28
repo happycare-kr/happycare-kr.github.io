@@ -6,7 +6,8 @@
   var FALLBACK_LIMITS = {
     '2024': { '1등급': 2069900, '2등급': 1869600, '3등급': 1455800, '4등급': 1341800, '5등급': 1151600, '인지지원등급': 643900 },
     '2025': { '1등급': 2306400, '2등급': 2083400, '3등급': 1485700, '4등급': 1370600, '5등급': 1177000, '인지지원등급': 657400 },
-    '2026': { '1등급': 2512900, '2등급': 2083400, '3등급': 1485700, '4등급': 1370600, '5등급': 1177000, '인지지원등급': 657400 }
+    '2026': { '1등급': 2512900, '2등급': 2331200, '3등급': 1528200, '4등급': 1409700, '5등급': 1208900, '인지지원등급': 676320 },
+    '2027': { '1등급': 2891400, '2등급': 2682300, '3등급': 1586300, '4등급': 1462000, '5등급': 1254900, '인지지원등급': 700200 }
   };
 
   function _esc(v) {
@@ -19,7 +20,7 @@
   }
   function _today() {
     if (typeof todayStr === 'function') return todayStr();
-    return new Date().toISOString().slice(0, 10);
+    return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
   }
   function _agMeta() {
     var m = (typeof getAgencyMeta === 'function') ? getAgencyMeta() : ((typeof agencyInfo === 'function') ? agencyInfo() : {});
@@ -46,12 +47,12 @@
     var y = String(yr || _today().slice(0, 4)).slice(0, 4);
     try {
       if (typeof SW_CALC_TARIFFS_BY_YEAR !== 'undefined' && SW_CALC_TARIFFS_BY_YEAR) {
-        var tbl = SW_CALC_TARIFFS_BY_YEAR[y] || SW_CALC_TARIFFS_BY_YEAR['2026'] || SW_CALC_TARIFFS_BY_YEAR['2025'];
+        var tbl = SW_CALC_TARIFFS_BY_YEAR[y] || SW_CALC_TARIFFS_BY_YEAR[y >= '2027' ? '2027' : '2026'] || SW_CALC_TARIFFS_BY_YEAR['2026'] || SW_CALC_TARIFFS_BY_YEAR['2025'];
         if (tbl && tbl.limits && tbl.limits[g]) return Number(tbl.limits[g]);
       }
     } catch (e) {}
-    var fb = FALLBACK_LIMITS[y] || FALLBACK_LIMITS['2026'];
-    return Number(fb[g] || fb['4등급'] || 1370600);
+    var fb = FALLBACK_LIMITS[y] || FALLBACK_LIMITS[y >= '2027' ? '2027' : '2026'] || FALLBACK_LIMITS['2026'];
+    return Number(fb[g] || fb['4등급'] || 1409700);
   }
   function _findPatientObj(c) {
     try {
@@ -374,7 +375,7 @@
     try {
       var parts = String(isoStr || _today()).slice(0, 10).split('-');
       var d = new Date(Number(parts[0]), Number(parts[1]) - 1 + Number(months || 6), Number(parts[2] || 1));
-      return d.toISOString().slice(0, 10);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     } catch (e) {
       return '';
     }
