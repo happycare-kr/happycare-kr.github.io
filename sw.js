@@ -1,5 +1,5 @@
-// L1 장기요양 통합앱 PWA Service Worker (v103 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push | build: 2026-12-29-0117)
-const SHELL_CACHE = 'l1-shell-v103';
+// L1 장기요양 통합앱 PWA Service Worker (v107 정적 앱셸 Stale-While-Revalidate + 오프라인 폴백 + Web Push | build: 2026-12-29-1420)
+const SHELL_CACHE = 'l1-shell-v107';
 const SHELL_PATHS = new Set([
   '/', '/care_app.html', '/mobile_app.html', '/erp.html',
   '/payroll_workstation.html', '/admin_dashboard.html', '/super_admin.html',
