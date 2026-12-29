@@ -1,10 +1,10 @@
 {
   "ok": true,
-  "mode": "quick",
-  "url": "https://flood-friends-epinions-disclose.trycloudflare.com",
-  "appUrl": "https://flood-friends-epinions-disclose.trycloudflare.com/care_app.html",
-  "erpUrl": "https://flood-friends-epinions-disclose.trycloudflare.com/erp.html",
-  "docUrl": "https://flood-friends-epinions-disclose.trycloudflare.com/doc_view.html",
-  "signupUrl": "https://flood-friends-epinions-disclose.trycloudflare.com/signup.html",
-  "updatedAt": "2026-12-30 04:55:59"
+  "mode": "tailscale_funnel",
+  "url": "https://pc-240710.tailae0692.ts.net:8443",
+  "appUrl": "https://pc-240710.tailae0692.ts.net:8443/care_app.html",
+  "erpUrl": "https://pc-240710.tailae0692.ts.net:8443/erp.html",
+  "docUrl": "https://pc-240710.tailae0692.ts.net:8443/doc_view.html",
+  "signupUrl": "https://pc-240710.tailae0692.ts.net:8443/signup.html",
+  "updatedAt": "2026-12-30 04:59:07"
 }
