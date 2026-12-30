@@ -374,7 +374,7 @@ return j;
 function submitSaAuth() {
 const pin = (document.getElementById('sa-pin-inp').value || '').trim();
 if (!pin) { toast('비밀번호를 입력해 주세요.'); return; }
-sessionStorage.setItem('hc_sa_pin', pin);
+try { sessionStorage.setItem('hc_sa_pin', pin); } catch (_) {}
 document.getElementById('sa-auth-bg').classList.remove('open');
 loadOverview();
 }
@@ -871,7 +871,8 @@ alert(e.message || '연장 실패');
 async function loadReleasePanel() {
 try {
 const r = await fetch('/api/app/version', { cache: 'no-store' });
-const j = await r.json();
+if (!r.ok) return;
+const j = await r.json().catch(() => null);
 if (!j || !j.ok || !j.release) return;
 const rel = j.release;
 const vEl = document.getElementById('sa-rel-ver');

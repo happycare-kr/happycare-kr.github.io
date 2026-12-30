@@ -737,9 +737,15 @@ const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : nu
 const tid = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
 try {
 const pin = (typeof window.getAppAuthPin === 'function') ? window.getAppAuthPin() : '';
-const r = await fetch('/api/erp/doc_scanner/process', {
+let _dsTok = '';
+try { _dsTok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hc_tenant_token')) || (typeof localStorage !== 'undefined' && localStorage.getItem('hc_tenant_token')) || ''; } catch (_) {}
+const _dsHdrs = { 'Content-Type': 'application/json', 'X-HC-Mobile-App': '1' };
+if (pin) _dsHdrs['X-HC-Auth'] = pin;
+if (_dsTok) _dsHdrs['X-HC-Tenant-Token'] = _dsTok;
+const _dsBase = (typeof window.API_BASE !== 'undefined' && window.API_BASE) ? String(window.API_BASE) : '';
+const r = await fetch(_dsBase + '/api/erp/doc_scanner/process', {
 method: 'POST',
-headers: { 'Content-Type': 'application/json', 'X-HC-Auth': pin, 'X-HC-Mobile-App': '1' },
+headers: _dsHdrs,
 body: JSON.stringify({
 authKey: pin,
 imageBase64: srcRawDataUrl,
@@ -750,7 +756,7 @@ autoRotate: Boolean(autoRotateFlag)
 }),
 signal: ctrl ? ctrl.signal : undefined
 });
-const j = await r.json();
+const j = r.ok ? await r.json().catch(() => null) : null;
 if (j && j.ok && j.dataUrl) {
 const autoDeg = Number(j.autoRotatedDeg || 0);
 if (autoRotateFlag && (autoDeg === 90 || autoDeg === 180 || autoDeg === 270)) {
@@ -785,13 +791,19 @@ detC.width = detW; detC.height = detH;
 detC.getContext('2d').drawImage(srcCanvas, 0, 0, detW, detH);
 const detB64 = detC.toDataURL('image/jpeg', 0.85);
 const pin = (typeof window.getAppAuthPin === 'function') ? window.getAppAuthPin() : '';
-const r = await fetch('/api/erp/doc_scanner/detect', {
+let _dsTok = '';
+try { _dsTok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hc_tenant_token')) || (typeof localStorage !== 'undefined' && localStorage.getItem('hc_tenant_token')) || ''; } catch (_) {}
+const _dsHdrs = { 'Content-Type': 'application/json', 'X-HC-Mobile-App': '1' };
+if (pin) _dsHdrs['X-HC-Auth'] = pin;
+if (_dsTok) _dsHdrs['X-HC-Tenant-Token'] = _dsTok;
+const _dsBase = (typeof window.API_BASE !== 'undefined' && window.API_BASE) ? String(window.API_BASE) : '';
+const r = await fetch(_dsBase + '/api/erp/doc_scanner/detect', {
 method: 'POST',
-headers: { 'Content-Type': 'application/json', 'X-HC-Auth': pin, 'X-HC-Mobile-App': '1' },
+headers: _dsHdrs,
 body: JSON.stringify({ authKey: pin, imageBase64: detB64 }),
 signal: ctrl ? ctrl.signal : undefined
 });
-const j = await r.json();
+const j = r.ok ? await r.json().catch(() => null) : null;
 if (j && j.ok && j.detected && Array.isArray(j.corners) && j.corners.length === 4) {
 if (tid) clearTimeout(tid);
 return { corners: _orderQuadNorm(j.corners), conf: Number(j.confidence || 0.90), detected: true };
@@ -906,13 +918,19 @@ srvCanvas.width = sw; srvCanvas.height = sh;
 srvCanvas.getContext('2d').drawImage(video, 0, 0, sw, sh);
 const b64 = srvCanvas.toDataURL('image/jpeg', 0.60);
 const pin = (typeof window.getAppAuthPin === 'function') ? window.getAppAuthPin() : '';
-const r = await fetch('/api/erp/doc_scanner/detect', {
+let _dsTok = '';
+try { _dsTok = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('hc_tenant_token')) || (typeof localStorage !== 'undefined' && localStorage.getItem('hc_tenant_token')) || ''; } catch (_) {}
+const _dsHdrs = { 'Content-Type': 'application/json', 'X-HC-Mobile-App': '1' };
+if (pin) _dsHdrs['X-HC-Auth'] = pin;
+if (_dsTok) _dsHdrs['X-HC-Tenant-Token'] = _dsTok;
+const _dsBase = (typeof window.API_BASE !== 'undefined' && window.API_BASE) ? String(window.API_BASE) : '';
+const r = await fetch(_dsBase + '/api/erp/doc_scanner/detect', {
 method: 'POST',
-headers: { 'Content-Type': 'application/json', 'X-HC-Auth': pin, 'X-HC-Mobile-App': '1' },
+headers: _dsHdrs,
 body: JSON.stringify({ authKey: pin, imageBase64: b64, fast: true }),
 signal: ctrl ? ctrl.signal : undefined
 });
-const j = await r.json();
+const j = r.ok ? await r.json().catch(() => null) : null;
 if (!isLiveActive || liveWrap.style.display === 'none') {
 if (tid) clearTimeout(tid);
 inFlight = false;
@@ -980,6 +998,7 @@ frPdf.onload = () => {
 const dUrl = String(frPdf.result || '');
 closeAll();
 if (typeof opts.onCapture === 'function') opts.onCapture(f, dUrl);
+else if (typeof opts.onCaptureMulti === 'function') opts.onCaptureMulti([f], [dUrl]);
 };
 frPdf.readAsDataURL(f);
 return;

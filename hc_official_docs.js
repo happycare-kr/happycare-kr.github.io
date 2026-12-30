@@ -234,7 +234,7 @@
         '&ceoName=' + encodeURIComponent(ceoNm) +
         (pin ? '&authKey=' + encodeURIComponent(pin) : '');
       window._hcSignLookupInFlight[key] = fetch('/api/erp/sign-lookup?' + qs, { headers: hdrs })
-        .then(function (r) { return r.json(); })
+        .then(function (r) { return r.ok ? r.json().catch(function () { return null; }) : null; })
         .then(function (d) {
           delete window._hcSignLookupInFlight[key];
           window._hcSignLookupDone[key] = true;
@@ -259,16 +259,22 @@
       if (!ag) return false;
       var curRows = (APP.data && Array.isArray(APP.data.signBankRows)) ? APP.data.signBankRows : [];
       if (window._hcSignBankLoadedAg === ag && curRows.length > 0) return false;
-      if (curRows.length > 0 && window._hcSignBankLoadedAg === ag) return false;
       if (window._hcSignBankLoadingPromise && window._hcSignBankLoadingAg === ag) {
         if (typeof onReady === 'function') window._hcSignBankLoadingPromise.then(function () { onReady(); }).catch(function () {});
         return true;
       }
       window._hcSignBankLoadingAg = ag;
+      var _sbHdrs = {};
+      try {
+        var _sbPin = (typeof getAppAuthPin === 'function') ? String(getAppAuthPin() || '').trim() : '';
+        var _sbTok = (typeof getAppTenantToken === 'function') ? String(getAppTenantToken() || '').trim() : '';
+        if (_sbPin) _sbHdrs['X-HC-Auth'] = _sbPin;
+        if (_sbTok) _sbHdrs['X-HC-Tenant-Token'] = _sbTok;
+      } catch (_eHdr) {}
       var loader = (typeof erpGetTable === 'function')
         ? erpGetTable('서명보관함', ag).catch(function () { return []; })
-        : fetch('/api/erp/table?agency=' + encodeURIComponent(ag) + '&table=' + encodeURIComponent('서명보관함'))
-            .then(function (r) { return r.json(); })
+        : fetch('/api/erp/table?agency=' + encodeURIComponent(ag) + '&table=' + encodeURIComponent('서명보관함'), { headers: _sbHdrs })
+            .then(function (r) { return r.ok ? r.json() : []; })
             .then(function (d) { return Array.isArray(d) ? d : ((d && (d.rows || d.items || d.data)) || []); })
             .catch(function () { return []; });
       window._hcSignBankLoadingPromise = Promise.resolve(loader).then(function (rows) {
@@ -1034,15 +1040,19 @@
       if (window._swCarePlanMgrFilter !== 'ALL' && sw !== window._swCarePlanMgrFilter) return false;
       return true;
     });
-    var signedCnt = baseBySw.filter(function (c) {
-      var nm = c['수급자성명'] || '';
-      return Boolean(c.patientSignSvg || c.guardianSignSvg || (typeof getSavedSignature === 'function' && getSavedSignature(nm)));
-    }).length;
+    var _hasAnyPlanOrContractSign = function (c) {
+      var nm = (c && c['수급자성명']) || '';
+      return Boolean(
+        (c && (c.carePlanPatientSignSvg || c.carePlanGuardianSignSvg || c.patientSignSvg || c.guardianSignSvg)) ||
+        (typeof getSavedSignature === 'function' && getSavedSignature(nm))
+      );
+    };
+    var signedCnt = baseBySw.filter(_hasAnyPlanOrContractSign).length;
     var unsignedCnt = baseBySw.length - signedCnt;
     var filtered = baseBySw.filter(function (c) {
       var nm = c['수급자성명'] || '';
       var sw = (typeof getAssignedSwForPatient === 'function' ? getAssignedSwForPatient(nm) : '') || c['담당자'] || '미지정';
-      var signed = Boolean(c.patientSignSvg || c.guardianSignSvg || (typeof getSavedSignature === 'function' && getSavedSignature(nm)));
+      var signed = _hasAnyPlanOrContractSign(c);
       if (window._swCarePlanSignFilter === 'SIGNED' && !signed) return false;
       if (window._swCarePlanSignFilter === 'UNSIGNED' && signed) return false;
       if (q && (nm + ' ' + (c['장기요양인정번호'] || '') + ' ' + sw + ' ' + (c['제공 서비스명, 요일, 시간'] || '')).toLowerCase().indexOf(q) < 0) return false;
