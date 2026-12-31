@@ -274,7 +274,7 @@
       var loader = (typeof erpGetTable === 'function')
         ? erpGetTable('서명보관함', ag).catch(function () { return []; })
         : fetch('/api/erp/table?agency=' + encodeURIComponent(ag) + '&table=' + encodeURIComponent('서명보관함'), { headers: _sbHdrs })
-            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (r) { return r.ok ? r.json().catch(function () { return []; }) : []; })
             .then(function (d) { return Array.isArray(d) ? d : ((d && (d.rows || d.items || d.data)) || []); })
             .catch(function () { return []; });
       window._hcSignBankLoadingPromise = Promise.resolve(loader).then(function (rows) {
@@ -916,6 +916,9 @@
   };
 
   window.saveClientCarePlanSign = async function (pName, mode) {
+    if (window._hcCpSignSaving) return;
+    window._hcCpSignSaving = true;
+    try {
     var curRole = (typeof APP !== 'undefined' && APP && APP.role) ? APP.role : 'SW';
     var signMode = (mode === 'SW' || mode === 'PATIENT') ? mode : (curRole === 'SW' ? 'SW' : 'PATIENT');
     var c = (typeof getOrCreateClientContractRecord === 'function') ? getOrCreateClientContractRecord(pName) : {};
@@ -956,6 +959,9 @@
       await erpUpsertRows('수급자관리체크', [c], signMode === 'SW' ? '사회복지사 대면 급여제공계획서 서명' : '수급자·보호자 급여제공계획서 서명', nm);
     }
     if (typeof closeAppModal === 'function') closeAppModal();
+    } finally {
+      window._hcCpSignSaving = false;
+    }
     if (typeof renderApp === 'function') renderApp();
     window.openClientCarePlanFullPreviewModal(nm, c);
     if (typeof showToast === 'function') showToast('급여제공계획서 전자서명이 저장되었습니다.');
@@ -1105,7 +1111,10 @@
       '</div>' +
       '<div class="card" style="margin-bottom:8px;padding:10px;">' +
       swChips +
-      '<input type="search" class="inp" style="height:36px;" placeholder="수급자·인정번호·담당복지사·서비스 검색" value="' + _esc(window._swCarePlanSearch) + '" oninput="window._swCarePlanSearch=this.value;renderSwCarePlanTab(true);">' +
+      '<div style="display:flex;gap:6px;align-items:center;">' +
+      '<input type="search" id="sw-cp-q-inp" class="inp" style="flex:1;min-width:0;height:36px;" placeholder="수급자·인정번호·담당복지사·서비스 검색" value="' + _esc(window._swCarePlanSearch) + '" oninput="window._swCarePlanSearch=this.value;var cb=document.getElementById(\'sw-cp-q-clr\');if(cb)cb.style.display=this.value.trim()?\'inline-flex\':\'none\';renderSwCarePlanTab(true);">' +
+      '<button type="button" id="sw-cp-q-clr" class="btn btn-xs" style="height:36px;padding:0 9px;display:' + (String(window._swCarePlanSearch || '').trim() ? 'inline-flex' : 'none') + ';align-items:center;flex-shrink:0;" onclick="var el=document.getElementById(\'sw-cp-q-inp\');if(el){el.value=\'\';el.focus();}window._swCarePlanSearch=\'\';this.style.display=\'none\';renderSwCarePlanTab(true);">지우기</button>' +
+      '</div>' +
       '</div>' +
       '<div id="sw-careplan-results">' + resultsHtml + '</div>';
     if (!onlyResults) {

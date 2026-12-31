@@ -222,6 +222,7 @@ ov.innerHTML = `
         <div id="hc-ds-rot-badge" style="display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(15,118,110,0.92);color:#fff;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none;z-index:11;box-shadow:0 2px 8px rgba(0,0,0,.35);"></div>
         <div id="hc-ds-busy" style="display:none;position:absolute;inset:0;background:rgba(15,23,42,0.72);align-items:center;justify-content:center;font-size:15px;font-weight:900;z-index:15;">처리 중...</div>
         <div id="hc-ds-fallback" style="display:none;flex-direction:column;align-items:center;gap:12px;padding:24px;text-align:center;">
+          <div id="hc-ds-fb-reason" style="display:none;max-width:340px;background:rgba(254,242,242,0.95);color:#991B1B;border:1px solid #FCA5A5;border-radius:8px;padding:8px 11px;font-size:12.5px;font-weight:700;line-height:1.45;"></div>
           <div style="font-size:14px;color:#E2E8F0;line-height:1.55;">아이폰 기본 카메라·파일(스캔 PDF) 또는 앨범에서 선택하면<br>모서리를 맞춰 바로 업로드할 수 있습니다.</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
             <label class="btn btn-pri" style="padding:12px 18px;font-size:14px;font-weight:900;cursor:pointer;background:#2563EB;border-color:#2563EB;">기본카메라 촬영<input type="file" id="hc-ds-file-fb" accept="image/*" capture="environment" style="display:none;"></label>
@@ -384,10 +385,15 @@ stream = null;
 }
 };
 const closeAll = () => {
+document.removeEventListener('keydown', onKeyDownEsc);
 stopStream();
 if (dragRafId) { cancelAnimationFrame(dragRafId); dragRafId = 0; }
 ov.remove();
 };
+const onKeyDownEsc = (e) => {
+if (e.key === 'Escape') { e.preventDefault(); closeAll(); }
+};
+document.addEventListener('keydown', onKeyDownEsc);
 document.getElementById('hc-ds-close').onclick = closeAll;
 
 autoBtn.onclick = () => {
@@ -1156,12 +1162,27 @@ if (adv.length) await tr.applyConstraints({ advanced: adv });
 } catch (_) {}
 }
 video.onloadedmetadata = () => startLiveTrack();
-}).catch(() => {
+}).catch((err) => {
 liveWrap.style.display = 'none'; liveBar.style.display = 'none';
+const reasonEl = document.getElementById('hc-ds-fb-reason');
+if (reasonEl) {
+const en = String((err && err.name) || '');
+let msg = '실시간 카메라를 열지 못했습니다. 아래 [기본카메라 촬영] 또는 [앨범·PDF 선택]을 이용해 주세요.';
+if (/NotAllowed|Permission/i.test(en)) msg = '카메라 권한이 거부되었습니다. 브라우저 설정에서 카메라를 허용하거나 아래 [기본카메라 촬영]을 이용해 주세요.';
+else if (/NotFound|DevicesNotFound/i.test(en)) msg = '사용 가능한 카메라를 찾지 못했습니다. 아래 [기본카메라 촬영] 또는 [앨범·PDF 선택]을 이용해 주세요.';
+else if (/NotReadable|TrackStart/i.test(en)) msg = '다른 앱에서 카메라를 사용 중입니다. 해당 앱을 닫고 다시 시도하거나 [기본카메라 촬영]을 이용해 주세요.';
+reasonEl.textContent = msg;
+reasonEl.style.display = 'block';
+}
 fbBox.style.display = 'flex';
 });
 } else {
 liveWrap.style.display = 'none'; liveBar.style.display = 'none';
+const reasonEl = document.getElementById('hc-ds-fb-reason');
+if (reasonEl) {
+reasonEl.textContent = '현재 연결 환경(비보안 HTTP 또는 미지원 브라우저)에서는 실시간 카메라가 제한됩니다. 아래 [기본카메라 촬영]·[앨범·PDF 선택]으로 바로 스캔할 수 있습니다.';
+reasonEl.style.display = 'block';
+}
 fbBox.style.display = 'flex';
 }
 };
