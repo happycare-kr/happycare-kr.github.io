@@ -91,7 +91,7 @@
 <button type="button" class="fpill" data-filter="PAID" onclick="setFilter('PAID')">유료구독</button>
 <button type="button" class="fpill" data-filter="WARN" onclick="setFilter('WARN')">만료임박·잠금</button>
 </div>
-<input class="search-inp" id="sa-search" placeholder="기관기호 · 기관명 · 연락처 검색" oninput="renderTenantTable()">
+<input type="search" class="search-inp" id="sa-search" placeholder="기관기호 · 기관명 · 연락처 검색" oninput="renderTenantTable()" onkeydown="if(event.key==='Escape'){this.value='';renderTenantTable();}">
 </div>
 
 <div class="tbl-wrap">
@@ -425,7 +425,8 @@ return '<tr>' +
 }).join('');
 }
 async function approveSignupReq(reqKey) {
-if (!reqKey) return;
+if (!reqKey || window._saActionBusy) return;
+window._saActionBusy = true;
 try {
 const res = await saApi('/api/super/signup/approve', { id: reqKey, trialDays: 30, actor: '슈퍼관리자' });
 toast('기관 30일 무료체험 개통 승인이 완료되었습니다.');
@@ -436,18 +437,23 @@ document.getElementById('md-welcome').classList.add('open');
 }
 } catch (e) {
 alert(e.message || '승인 처리 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 async function rejectSignupReq(reqKey) {
-if (!reqKey) return;
+if (!reqKey || window._saActionBusy) return;
 const reason = prompt('반려 사유를 입력하세요 (선택 사항):', '확인 불가');
 if (reason === null) return;
+window._saActionBusy = true;
 try {
 await saApi('/api/super/signup/reject', { id: reqKey, reason: reason || '', actor: '슈퍼관리자' });
 toast('가입 신청을 반려 처리했습니다.');
 await loadOverview();
 } catch (e) {
 alert(e.message || '반려 처리 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 function renderKpis(k) {
@@ -670,6 +676,19 @@ document.getElementById('btn-t-delete').style.display = (t && !t.isInternalProte
 document.getElementById('md-tenant').classList.add('open');
 }
 async function saveTenantForm() {
+if (window._saActionBusy) return;
+const agEl = document.getElementById('t-agency');
+const nmEl = document.getElementById('t-name');
+if (!String(agEl.value || '').trim()) {
+toast('기관기호를 입력하세요.');
+agEl.focus();
+return;
+}
+if (!String(nmEl.value || '').trim()) {
+toast('기관명을 입력하세요.');
+nmEl.focus();
+return;
+}
 const payload = {
 agency: (document.getElementById('t-agency').value || '').trim(),
 agencyName: (document.getElementById('t-name').value || '').trim(),
@@ -696,6 +715,7 @@ consult: document.getElementById('t-f-consult').checked,
 nhisAuto: document.getElementById('t-f-nhis').checked,
 },
 };
+window._saActionBusy = true;
 try {
 const res = await saApi('/api/super/tenant/save', payload);
 closeMd('md-tenant');
@@ -707,12 +727,15 @@ document.getElementById('md-welcome').classList.add('open');
 }
 } catch (e) {
 alert(e.message || '저장 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 async function deleteCurrentTenant() {
-if (!_editAgency) return;
+if (!_editAgency || window._saActionBusy) return;
 if (!confirm('기관 [' + _editAgency + '] 을 구독 목록에서 삭제하시겠습니까?')) return;
 const delData = confirm('해당 기관의 데이터 폴더도 함께 삭제할까요? (취소 시 데이터는 서버에 보존됩니다)');
+window._saActionBusy = true;
 try {
 await saApi('/api/super/tenant/delete', { agency: _editAgency, deleteData: delData });
 closeMd('md-tenant');
@@ -720,6 +743,8 @@ toast('기관이 삭제되었습니다.');
 await loadOverview();
 } catch (e) {
 alert(e.message || '삭제 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 async function downloadTenantZip(ag) {
@@ -790,6 +815,8 @@ toast('안내문구 복사 완료!');
 });
 }
 async function quickPlusMonth(ag, fee) {
+if (window._saActionBusy) return;
+window._saActionBusy = true;
 try {
 await saApi('/api/super/tenant/extend', {
 agency: ag, months: 1, days: 0, paymentAmount: Number(fee || 0), method: '계좌이체', memo: '원클릭 1개월 연장'
@@ -798,19 +825,27 @@ toast(ag + ' 이용기간 +1개월 연장 완료');
 await loadOverview();
 } catch (e) {
 alert(e.message || '연장 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 async function toggleLock(ag, locked) {
+if (window._saActionBusy) return;
 let reason = '';
 if (locked) {
-reason = prompt('잠금 사유를 입력해 주세요 (예: 이용료 미납):', '이용료 미납') || '관리자 정지';
+reason = prompt('잠금 사유를 입력해 주세요 (예: 이용료 미납):', '이용료 미납');
+if (reason === null) return;
+reason = reason || '관리자 정지';
 }
+window._saActionBusy = true;
 try {
 await saApi('/api/super/tenant/lock', { agency: ag, locked: !!locked, reason });
 toast(ag + (locked ? ' 접속 잠금 처리됨' : ' 잠금 해제됨'));
 await loadOverview();
 } catch (e) {
 alert(e.message || '잠금 처리 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 function openExtendModal(ag) {
@@ -832,8 +867,10 @@ h(r.newExpiresAt || '-') + '</b></td><td>' + h(r.memo || '') + '</td></tr>'
 document.getElementById('md-extend').classList.add('open');
 }
 async function quickExtend(m, d, forceType, forceAmt) {
+if (window._saActionBusy) return;
 const t = (_overview.tenants || []).find(x => x.agency === _extAgency) || {};
 const amt = (forceAmt !== undefined) ? forceAmt : (Number(t.monthlyFee || 0) * Math.max(1, m));
+window._saActionBusy = true;
 try {
 await saApi('/api/super/tenant/extend', {
 agency: _extAgency,
@@ -849,9 +886,13 @@ await loadOverview();
 openExtendModal(_extAgency);
 } catch (e) {
 alert(e.message || '연장 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 async function submitExtendForm() {
+if (window._saActionBusy) return;
+window._saActionBusy = true;
 try {
 await saApi('/api/super/tenant/extend', {
 agency: _extAgency,
@@ -866,6 +907,8 @@ await loadOverview();
 openExtendModal(_extAgency);
 } catch (e) {
 alert(e.message || '연장 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 async function loadReleasePanel() {
@@ -886,15 +929,20 @@ if (hEl) hEl.textContent = '빌드 해시: ' + (rel.buildHash || '-') + (rel.upd
 } catch (_) {}
 }
 async function publishRelease() {
-try {
+if (window._saActionBusy) return;
 const version = (document.getElementById('sa-rel-ver').value || '').trim();
 const notes = (document.getElementById('sa-rel-notes').value || '').trim();
 const forceReload = Boolean(document.getElementById('sa-rel-force').checked);
+if (!confirm('새 버전(' + (version || '자동') + ')을 전 기관에 배포하시겠습니까?')) return;
+window._saActionBusy = true;
+try {
 const res = await saApi('/api/super/release', { version, notes, forceReload });
 toast('새 버전(' + (res.release && res.release.version || version) + ')이 배포되었습니다.');
 loadReleasePanel();
 } catch (e) {
 alert(e.message || '배포 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 let _devModalAgency = '';
@@ -918,8 +966,10 @@ document.getElementById('dev-md-body').innerHTML = devs.length
 bg.classList.add('open');
 }
 async function removeTenantDevice(machineId) {
-if (!_devModalAgency) return;
+if (!_devModalAgency || window._saActionBusy) return;
 if (machineId === 'ALL' && !confirm('등록된 모든 PC를 초기화하시겠습니까?')) return;
+if (machineId !== 'ALL' && !confirm('선택한 PC(' + machineId + ') 등록을 해제하시겠습니까?')) return;
+window._saActionBusy = true;
 try {
 await saApi('/api/super/tenant/device/remove', { agency: _devModalAgency, machineId });
 toast(machineId === 'ALL' ? '전체 PC가 초기화되었습니다.' : '선택한 PC를 해제했습니다.');
@@ -927,6 +977,8 @@ await loadOverview();
 openDevicesModal(_devModalAgency);
 } catch (e) {
 alert(e.message || 'PC 해제 실패');
+} finally {
+window._saActionBusy = false;
 }
 }
 function copyLicenseKey(k) {

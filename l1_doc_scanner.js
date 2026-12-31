@@ -1037,13 +1037,19 @@ livePrevCorners
 );
 };
 
+let _dsActionBusy = false;
 document.getElementById('hc-ds-crop-auto').onclick = async () => {
-if (!srcCanvas) return;
+if (!srcCanvas || _dsActionBusy) return;
+_dsActionBusy = true;
 busyEl.style.display = 'flex';
+try {
 const det = await detectBestCornersForSource(null);
 corners = det.corners;
-busyEl.style.display = 'none';
 drawCropOverlayFast();
+} finally {
+_dsActionBusy = false;
+busyEl.style.display = 'none';
+}
 };
 
 document.getElementById('hc-ds-crop-full').onclick = () => {
@@ -1052,7 +1058,7 @@ drawCropOverlayFast();
 };
 
 document.getElementById('hc-ds-crop-skip').onclick = async () => {
-if (!srcRawDataUrl) return;
+if (!srcRawDataUrl || _dsActionBusy) return;
 if (isMultiPage) {
 resultDataUrl = srcRawDataUrl;
 cropWrap.style.display = 'none';
@@ -1064,12 +1070,17 @@ editBar.style.display = 'flex';
 renderMultiPageUi();
 return;
 }
+_dsActionBusy = true;
+try {
 const blob = await (await fetch(srcRawDataUrl)).blob();
 const fname = 'doc_orig_' + Date.now() + '.jpg';
 const fObj = new File([blob], fname, { type: 'image/jpeg' });
 const dUrl = srcRawDataUrl;
 closeAll();
 if (typeof opts.onCapture === 'function') opts.onCapture(fObj, dUrl);
+} finally {
+_dsActionBusy = false;
+}
 };
 
 document.getElementById('hc-ds-crop-go').onclick = async () => {
@@ -1110,23 +1121,42 @@ document.getElementById('hc-ds-rot').onclick = () => { rotDeg = (rotDeg + 90) % 
 
 if (addNextBtn) {
 addNextBtn.onclick = async () => {
-if (!resultDataUrl) return;
+if (!resultDataUrl || _dsActionBusy) return;
+_dsActionBusy = true;
+addNextBtn.disabled = true;
+try {
 const fObj = await dataUrlToScanFile(resultDataUrl, capturedPages.length + 1);
 capturedPages.push({ file: fObj, dataUrl: resultDataUrl });
 rotDeg = 0;
 scanMode = 'orig';
 backToCamera();
+} finally {
+_dsActionBusy = false;
+addNextBtn.disabled = false;
+}
 };
 }
 
 if (liveSubmitAllBtn) {
 liveSubmitAllBtn.onclick = async () => {
+if (_dsActionBusy) return;
+_dsActionBusy = true;
+liveSubmitAllBtn.disabled = true;
+try {
 await submitAllPagesAndClose();
+} finally {
+_dsActionBusy = false;
+liveSubmitAllBtn.disabled = false;
+}
 };
 }
 
 document.getElementById('hc-ds-use').onclick = async () => {
-if (!resultDataUrl) return;
+if (!resultDataUrl || _dsActionBusy) return;
+_dsActionBusy = true;
+const useBtn = document.getElementById('hc-ds-use');
+if (useBtn) useBtn.disabled = true;
+try {
 if (isMultiPage) {
 const fObj = await dataUrlToScanFile(resultDataUrl, capturedPages.length + 1);
 capturedPages.push({ file: fObj, dataUrl: resultDataUrl });
@@ -1139,6 +1169,10 @@ const fObj = new File([blob], fname, { type: 'image/jpeg' });
 const dUrl = resultDataUrl;
 closeAll();
 if (typeof opts.onCapture === 'function') opts.onCapture(fObj, dUrl);
+} finally {
+_dsActionBusy = false;
+if (useBtn) useBtn.disabled = false;
+}
 };
 
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
